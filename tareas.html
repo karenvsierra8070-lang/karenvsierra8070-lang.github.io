@@ -1,1494 +1,1531 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thynka - Sistema Inteligente de Gestión de Tiempo</title>
-<!-- === ONE SIGNAL PUSH (Versión Legacy) === -->
-<script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" async></script>
-<script>
-  window.OneSignal = window.OneSignal || [];
-  OneSignal.push(function() {
-    OneSignal.init({
-      appId: "9592fb5d-8b32-4840-b8ea-ca410473fdc3",
-      serviceWorkerParam: { scope: "/Thynka/" },
-      serviceWorkerPath: "OneSignalSDKWorker.js",
-      notifyButton: { enable: false }
-    });
-  });
-</script>
-<!-- === FIN ONE SIGNAL PUSH === -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* --- VARIABLES Y RESET --- */
-        :root {
-            --primary: #8b6b47; --primary-light: #a3846c; --primary-dark: #6b5538;
-            --cream: #f8f5f2; --beige: #f0e6dc; --brown: #5a4032;
-            --gray: #9a9a9a; --white: #ffffff;
-            --shadow: rgba(107, 85, 56, 0.1); --shadow-hover: rgba(107, 85, 56, 0.2);
-            --text-primary: #5a4032; --text-secondary: #9a9a9a;
-            --bg-primary: #f8f5f2; --bg-secondary: #ffffff;
-            --bg-tertiary: #f0e6dc; --border-color: #f0e6dc;
-            --danger: #e74c3c; --success: #27ae60; --warning: #f39c12; --info: #3498db;
-            --overlay-bg: rgba(0, 0, 0, 0.7);
-            --sidebar-width: 280px;
-            --panel-width: 400px;
-        }
-        [data-theme="dark"] {
-            --primary: #a3846c; --primary-light: #c0a686; --primary-dark: #8b6b47;
-            --cream: #2a2520; --beige: #3a342e; --brown: #e0d5c7;
-            --gray: #a89b8b; --white: #1a1815;
-            --shadow: rgba(0, 0, 0, 0.4); --shadow-hover: rgba(0, 0, 0, 0.5);
-            --text-primary: #e0d5c7; --text-secondary: #a89b8b;
-            --bg-primary: #1a1815; --bg-secondary: #2a2520;
-            --bg-tertiary: #3a342e; --border-color: #3a342e;
-            --overlay-bg: rgba(0, 0, 0, 0.85);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; display: flex; overflow-x: hidden; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thynka — Gestión Inteligente de Tareas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    /* --- VARIABLES Y RESET (paleta original de Thynka) --- */
+    :root {
+        --primary: #8b6b47; --primary-light: #a3846c; --primary-dark: #6b5538;
+        --cream: #f8f5f2; --beige: #f0e6dc; --brown: #5a4032;
+        --gray: #9a9a9a; --white: #ffffff;
+        --shadow: rgba(107, 85, 56, 0.1); --shadow-hover: rgba(107, 85, 56, 0.2);
+        --text-primary: #5a4032; --text-secondary: #9a9a9a;
+        --bg-primary: #f8f5f2; --bg-secondary: #ffffff;
+        --bg-tertiary: #f0e6dc; --border-color: #f0e6dc;
+        --danger: #e74c3c; --success: #27ae60; --warning: #f39c12; --info: #3498db;
+        --overlay-bg: rgba(0, 0, 0, 0.7);
+        --sidebar-width: 280px;
+        --panel-width: 400px;
+        /* Colores de advertencia por proximidad de vencimiento */
+        --due-ok: #27ae60;       /* > 7 días */
+        --due-soon: #f39c12;     /* 3-7 días */
+        --due-urgent: #e67e22;   /* 1-2 días */
+        --due-danger: #e74c3c;   /* hoy / vencida */
+    }
+    [data-theme="dark"] {
+        --primary: #a3846c; --primary-light: #c0a686; --primary-dark: #8b6b47;
+        --cream: #2a2520; --beige: #3a342e; --brown: #e0d5c7;
+        --gray: #a89b8b; --white: #1a1815;
+        --shadow: rgba(0, 0, 0, 0.4); --shadow-hover: rgba(0, 0, 0, 0.5);
+        --text-primary: #e0d5c7; --text-secondary: #a89b8b;
+        --bg-primary: #1a1815; --bg-secondary: #2a2520;
+        --bg-tertiary: #3a342e; --border-color: #3a342e;
+        --overlay-bg: rgba(0, 0, 0, 0.85);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; display: flex; overflow-x: hidden; }
 
-        /* --- SIDEBAR PRINCIPAL --- */
-        .sidebar {
-            position: fixed; left: 0; top: 0; height: 100vh; width: var(--sidebar-width);
-            background: var(--bg-secondary); box-shadow: 2px 0 15px var(--shadow);
-            transform: translateX(-100%); transition: transform 0.3s ease; z-index: 9999;
-            display: flex; flex-direction: column;
-        }
-        .sidebar.active { transform: translateX(0); }
-        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid var(--border-color); background: var(--bg-tertiary); }
-        .sidebar-logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-dark); letter-spacing: 1px; }
-        
-        .sidebar-menu { flex: 1; padding: 20px 0; overflow-y: auto; }
-        .menu-section-title { padding: 10px 25px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; font-weight: 700; }
-        .menu-item { display: block; padding: 14px 25px; color: var(--text-primary); text-decoration: none; transition: all 0.2s; border-left: 3px solid transparent; display: flex; align-items: center; gap: 15px; font-weight: 500; }
-        .menu-item:hover, .menu-item.active { background: var(--bg-tertiary); border-left-color: var(--primary); }
-        .menu-item i { width: 20px; text-align: center; opacity: 0.7; font-size: 1.1rem; }
-        .menu-item.active i { opacity: 1; color: var(--primary); }
+    /* --- SIDEBAR (conservado del original, simplificado) --- */
+    .sidebar {
+        position: fixed; left: 0; top: 0; height: 100vh; width: var(--sidebar-width);
+        background: var(--bg-secondary); box-shadow: 2px 0 15px var(--shadow);
+        transform: translateX(-100%); transition: transform 0.3s ease; z-index: 9999;
+        display: flex; flex-direction: column;
+    }
+    .sidebar.active { transform: translateX(0); }
+    .sidebar-header { padding: 30px 20px; border-bottom: 1px solid var(--border-color); background: var(--bg-tertiary); }
+    .sidebar-logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-dark); letter-spacing: 1px; }
+    .sidebar-menu { flex: 1; padding: 20px 0; overflow-y: auto; }
+    .menu-section-title { padding: 10px 25px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; font-weight: 700; }
+    .menu-item { display: flex; padding: 14px 25px; color: var(--text-primary); text-decoration: none; transition: all 0.2s; border-left: 3px solid transparent; align-items: center; gap: 15px; font-weight: 500; cursor: pointer; }
+    .menu-item:hover, .menu-item.active { background: var(--bg-tertiary); border-left-color: var(--primary); }
+    .menu-item i { width: 20px; text-align: center; opacity: 0.7; font-size: 1.1rem; }
+    .sidebar-subjects { padding: 20px; border-top: 1px solid var(--border-color); margin-top: auto; background: var(--bg-tertiary); max-height: 250px; overflow-y: auto; }
+    .sidebar-subjects h4 { color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 15px; padding-left: 5px; letter-spacing: 1px; }
+    .subject-list { list-style: none; }
+    .subject-list-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; margin-bottom: 5px; font-size: 0.9rem; cursor: pointer; transition: background 0.2s; }
+    .subject-list-item:hover { background: var(--bg-secondary); }
+    .subject-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-        .sidebar-subjects { padding: 20px; border-top: 1px solid var(--border-color); margin-top: auto; background: var(--bg-tertiary); max-height: 250px; overflow-y: auto; }
-        .sidebar-subjects h4 { color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 15px; padding-left: 5px; letter-spacing: 1px; }
-        .subject-list { list-style: none; }
-        .subject-list-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; margin-bottom: 5px; font-size: 0.9rem; cursor: pointer; transition: background 0.2s; }
-        .subject-list-item:hover { background: var(--bg-secondary); }
-        .subject-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    /* --- PANEL HORARIOS (conservado del original) --- */
+    .schedule-panel {
+        position: fixed; right: 0; top: 0; height: 100vh; width: var(--panel-width);
+        background: var(--bg-secondary); box-shadow: -2px 0 15px var(--shadow);
+        transform: translateX(100%); transition: transform 0.3s; z-index: 9999;
+        display: flex; flex-direction: column;
+    }
+    .schedule-panel.active { transform: translateX(0); }
+    .panel-header { padding: 25px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: var(--bg-tertiary); }
+    .panel-header h3 { font-size: 1.1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; }
+    .panel-body { flex: 1; overflow-y: auto; padding: 25px; }
+    .config-section { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+    .config-section h4 { margin-bottom: 15px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .days-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .day-circle { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border-color); background: var(--bg-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-weight: 600; color: var(--text-secondary); }
+    .day-circle.selected { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.1); box-shadow: 0 4px 10px var(--shadow); }
 
-        /* --- PANEL CONFIGURACION (CLASES/TRABAJO) --- */
-        .schedule-panel {
-            position: fixed; right: 0; top: 0; height: 100vh; width: var(--panel-width);
-            background: var(--bg-secondary); box-shadow: -2px 0 15px var(--shadow);
-            transform: translateX(100%); transition: transform 0.3s; z-index: 9999;
-            display: flex; flex-direction: column;
-        }
-        .schedule-panel.active { transform: translateX(0); }
-        .panel-header { padding: 25px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: var(--bg-tertiary); }
-        .panel-header h3 { font-size: 1.1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; }
-        .panel-body { flex: 1; overflow-y: auto; padding: 25px; }
-        
-        .config-section { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
-        .config-section h4 { margin-bottom: 15px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
-        
-        .days-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-        .day-circle {
-            width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border-color);
-            background: var(--bg-primary); display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: all 0.2s; font-weight: 600; color: var(--text-secondary);
-        }
-        .day-circle.selected { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.1); box-shadow: 0 4px 10px var(--shadow); }
+    /* --- CONTROLES GLOBALES --- */
+    .menu-toggle { position: fixed; left: 20px; top: 20px; width: 50px; height: 50px; background: var(--primary); border: none; border-radius: 15px; color: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; z-index: 10000; box-shadow: 0 4px 15px var(--shadow); transition: all 0.3s; }
+    .menu-toggle:hover { transform: scale(1.05); }
+    .theme-toggle { position: fixed; right: 20px; top: 20px; width: 50px; height: 50px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 15px; color: var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; z-index: 10000; transition: all 0.3s; }
+    .theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
+    .overlay { position: fixed; inset: 0; background: var(--overlay-bg); opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 9998; backdrop-filter: blur(5px); }
+    .overlay.active { opacity: 1; visibility: visible; }
 
-        /* --- CONTROLES GLOBALES --- */
-        .menu-toggle { position: fixed; left: 20px; top: 20px; width: 50px; height: 50px; background: var(--primary); border: none; border-radius: 15px; color: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; z-index: 10000; box-shadow: 0 4px 15px var(--shadow); transition: all 0.3s; }
-        .menu-toggle:hover { transform: scale(1.05); }
-        .theme-toggle { position: fixed; right: 20px; top: 20px; width: 50px; height: 50px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 15px; color: var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; z-index: 10000; transition: all 0.3s; }
-        .theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
-        
-        .overlay { position: fixed; inset: 0; background: var(--overlay-bg); opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 9998; backdrop-filter: blur(5px); }
-        .overlay.active { opacity: 1; visibility: visible; }
+    /* --- CONTENIDO PRINCIPAL --- */
+    .main-content { flex: 1; padding: 90px 30px 40px; max-width: 1600px; margin: 0 auto; width: 100%; transition: margin-left 0.3s; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--primary-dark); }
 
-        /* --- CONTENIDO PRINCIPAL --- */
-        .main-content { flex: 1; padding: 90px 30px 40px; max-width: 1400px; margin: 0 auto; width: 100%; transition: margin-left 0.3s; }
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--primary-dark); }
-        
-        /* --- DASHBOARD STATS (Nuevo) --- */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
-        .stat-card { background: var(--bg-secondary); border-radius: 15px; padding: 20px; box-shadow: 0 2px 10px var(--shadow); border-left: 4px solid var(--primary); transition: all 0.3s; }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--shadow-hover); }
-        .stat-card.danger { border-left-color: var(--danger); }
-        .stat-card.warning { border-left-color: var(--warning); }
-        .stat-card.success { border-left-color: var(--success); }
-        .stat-value { font-size: 2rem; font-weight: 700; color: var(--primary-dark); font-family: 'Playfair Display', serif; }
-        .stat-label { font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
-        .stat-icon { float: right; opacity: 0.2; font-size: 2.5rem; color: var(--text-primary); }
+    /* --- BANNER DE ESTADO DE ÁNIMO / ENERGÍA --- */
+    .mood-banner { background: var(--bg-secondary); border-radius: 15px; padding: 18px 22px; margin-bottom: 25px; box-shadow: 0 2px 10px var(--shadow); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; border-left: 5px solid var(--primary); }
+    .mood-banner.energia-si { border-left-color: var(--success); }
+    .mood-banner.energia-no { border-left-color: var(--warning); }
+    .mood-banner.energia-pendiente { border-left-color: var(--info); }
+    .mood-icon { font-size: 2rem; color: var(--primary); }
+    .mood-energia-si .mood-icon { color: var(--success); }
+    .mood-energia-no .mood-icon { color: var(--warning); }
+    .mood-energia-pendiente .mood-icon { color: var(--info); }
+    .mood-text { flex: 1; min-width: 220px; }
+    .mood-greeting { font-size: 1.05rem; font-weight: 600; color: var(--text-primary); }
+    .mood-sub { font-size: 0.85rem; color: var(--text-secondary); margin-top: 3px; }
+    .mood-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mood-actions .btn { padding: 10px 18px; }
 
-        /* --- COMPONENTES UI --- */
-        .btn { padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 10px; font-size: 0.95rem; font-family: inherit; letter-spacing: 0.3px; }
-        .btn-primary { background: var(--primary); color: var(--white); box-shadow: 0 4px 12px var(--shadow); }
-        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 15px var(--shadow-hover); }
-        .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); }
-        .btn-secondary:hover { background: var(--border-color); }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
-        .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
-        .btn-icon { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 10px; }
+    /* --- STATS --- */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; margin-bottom: 25px; }
+    .stat-card { background: var(--bg-secondary); border-radius: 15px; padding: 18px; box-shadow: 0 2px 10px var(--shadow); border-left: 4px solid var(--primary); transition: all 0.3s; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--shadow-hover); }
+    .stat-card.danger { border-left-color: var(--danger); }
+    .stat-card.warning { border-left-color: var(--warning); }
+    .stat-card.success { border-left-color: var(--success); }
+    .stat-value { font-size: 2rem; font-weight: 700; color: var(--primary-dark); font-family: 'Playfair Display', serif; }
+    .stat-label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 500; }
+    .stat-icon { float: right; opacity: 0.2; font-size: 2.5rem; color: var(--text-primary); }
 
-        input, select, textarea { width: 100%; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 16px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; transition: border 0.2s; }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139, 107, 71, 0.1); }
-        .form-group { margin-bottom: 22px; }
-        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-secondary); font-size: 0.9rem; }
-        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-        .inline-add { display: flex; gap: 10px; align-items: center; margin-top: 5px; }
-        .inline-add input { flex: 1; }
+    /* --- BOTONES --- */
+    .btn { padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 10px; font-size: 0.95rem; font-family: inherit; letter-spacing: 0.3px; }
+    .btn-primary { background: var(--primary); color: var(--white); box-shadow: 0 4px 12px var(--shadow); }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 15px var(--shadow-hover); }
+    .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); }
+    .btn-secondary:hover { background: var(--border-color); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #1e8449; }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: white; }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 9px; }
 
-        /* --- FILTROS AVANZADOS --- */
-        .filters-card { background: var(--bg-secondary); padding: 25px; border-radius: 20px; margin-bottom: 30px; box-shadow: 0 4px 15px var(--shadow); border: 1px solid var(--border-color); }
-        .filters-header { display: flex; justify-content: space-between; margin-bottom: 20px; align-items: center; }
-        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; align-items: flex-end; }
+    /* --- FORMULARIOS --- */
+    input, select, textarea { width: 100%; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; padding: 11px 14px; color: var(--text-primary); font-family: inherit; font-size: 0.92rem; transition: border 0.2s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139, 107, 71, 0.1); }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; margin-bottom: 7px; font-weight: 600; color: var(--text-secondary); font-size: 0.88rem; }
+    .form-group .help { font-size: 0.78rem; font-weight: 400; color: var(--text-secondary); margin-top: 4px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+    .inline-add { display: flex; gap: 10px; align-items: center; }
+    .inline-add input, .inline-add select { flex: 1; }
 
-        /* --- VISTAS (AGENDA/TABLA) --- */
-        .view-tabs { display: flex; gap: 15px; margin-bottom: 25px; background: var(--bg-secondary); padding: 5px; border-radius: 15px; width: fit-content; }
-        .view-tab { padding: 10px 25px; background: transparent; border: none; border-radius: 12px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: all 0.2s; color: var(--text-secondary); }
-        .view-tab.active { background: var(--primary); color: white; box-shadow: 0 2px 8px var(--shadow); }
+    /* --- TABLA --- */
+    .table-wrap { overflow-x: auto; background: var(--bg-secondary); border-radius: 15px; box-shadow: 0 2px 10px var(--shadow); }
+    .data-table { width: 100%; border-collapse: collapse; min-width: 1500px; }
+    .data-table th, .data-table td { padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    .data-table th { background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.78rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; position: sticky; top: 0; z-index: 2; white-space: nowrap; }
+    .data-table th small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 0.7rem; color: var(--text-secondary); opacity: 0.8; margin-top: 2px; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--bg-primary); }
+    .data-table tr.hidden-completed { display: none; }
+    .task-title-cell { font-weight: 700; color: var(--text-primary); font-size: 0.95rem; }
+    .task-desc-cell { font-size: 0.82rem; color: var(--text-secondary); max-width: 220px; }
+    .task-desc-cell .desc-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-        /* Agenda Card */
-        .agenda-card { background: var(--bg-secondary); border-radius: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px var(--shadow); overflow: hidden; border-left: 6px solid transparent; transition: all 0.3s; position: relative; }
-        .agenda-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px var(--shadow-hover); }
-        .agenda-main { padding: 25px; display: flex; gap: 25px; cursor: pointer; }
-        
-        .agenda-date-box { min-width: 70px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-right: 20px; border-right: 1px solid var(--border-color); }
-        .agenda-day-num { font-size: 2.8rem; font-weight: 700; color: var(--primary); line-height: 1; font-family: 'Playfair Display', serif; }
-        .agenda-month { font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; margin-top: 5px; letter-spacing: 1px; }
-        .agenda-label { font-size: 0.7rem; color: var(--success); font-weight: 700; margin-top: 5px; text-transform: uppercase; }
-        
-        .agenda-info { flex: 1; }
-        .agenda-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-        .agenda-title { font-weight: 700; font-size: 1.15rem; color: var(--text-primary); line-height: 1.3; }
-        .agenda-subtitle { font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-top: 4px; }
-        
-        .agenda-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color); }
-        .detail-item { display: flex; flex-direction: column; gap: 2px; }
-        .detail-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
-        .detail-value { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
-        .detail-value i { font-size: 0.8rem; color: var(--primary); opacity: 0.8; }
+    /* Etiqueta de vencimiento con color de advertencia */
+    .due-badge { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; }
+    .due-badge .due-date { font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
+    .due-ok { background: rgba(39,174,96,0.12); color: var(--due-ok); }
+    .due-soon { background: rgba(243,156,18,0.14); color: var(--due-soon); }
+    .due-urgent { background: rgba(230,126,34,0.15); color: var(--due-urgent); }
+    .due-danger { background: rgba(231,76,60,0.15); color: var(--due-danger); }
 
-        .agenda-actions { display: flex; flex-direction: column; gap: 8px; justify-content: center; padding-left: 10px; }
-        
-        .agenda-preview { background: var(--bg-tertiary); padding: 25px; border-top: 1px solid var(--border-color); display: none; animation: slideDown 0.3s ease; }
-        .agenda-preview.active { display: block; }
+    /* Tiempo estimado */
+    .time-cell { font-weight: 700; color: var(--primary-dark); font-size: 0.9rem; white-space: nowrap; }
+    .time-cell .time-sub { display: block; font-size: 0.72rem; font-weight: 400; color: var(--text-secondary); }
 
-        /* Table */
-        .data-table { width: 100%; border-collapse: collapse; background: var(--bg-secondary); border-radius: 15px; overflow: hidden; box-shadow: 0 2px 10px var(--shadow); }
-        .data-table th, .data-table td { padding: 18px; text-align: left; border-bottom: 1px solid var(--border-color); }
-        .data-table th { background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
-        .data-table tr:last-child td { border-bottom: none; }
-        .data-table tr:hover td { background: var(--bg-primary); }
+    /* Microtareas toggle */
+    .micro-btn { background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--primary-dark); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .micro-btn:hover { background: var(--primary); color: white; }
+    .micro-count { background: var(--primary); color: white; border-radius: 10px; padding: 1px 7px; font-size: 0.7rem; }
+    .micro-btn:hover .micro-count { background: white; color: var(--primary); }
+    .micro-row { background: var(--bg-tertiary); }
 
-        /* --- MODALES --- */
-        .modal { position: fixed; inset: 0; background: var(--overlay-bg); display: flex; justify-content: center; align-items: flex-start; z-index: 10001; opacity: 0; visibility: hidden; transition: all 0.3s; padding: 50px 20px; overflow-y: auto; }
-        .modal.active { opacity: 1; visibility: visible; }
-        .modal-box { background: var(--bg-secondary); width: 100%; max-width: 850px; border-radius: 25px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); margin: auto; position: relative; border: 1px solid var(--border-color); }
-        .modal-head { padding: 30px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: var(--bg-secondary); position: sticky; top: 0; z-index: 5; border-radius: 25px 25px 0 0; }
-        .modal-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--primary-dark); }
-        .modal-close { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-secondary); transition: color 0.2s; line-height: 1; }
-        .modal-close:hover { color: var(--danger); }
-        .modal-body { padding: 30px; }
-        .modal-foot { padding: 25px 30px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 15px; background: var(--bg-tertiary); border-radius: 0 0 25px 25px; }
+    /* Progreso */
+    .progress-wrap { min-width: 130px; }
+    .progress-bar { height: 8px; background: var(--bg-tertiary); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.4s; border-radius: 6px; }
+    .progress-fill.p0 { background: #95a5a6; }
+    .progress-fill.p20 { background: var(--danger); }
+    .progress-fill.p40 { background: var(--warning); }
+    .progress-fill.p60 { background: #f1c40f; }
+    .progress-fill.p80 { background: var(--info); }
+    .progress-fill.p100 { background: var(--success); }
+    .progress-label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
+    .progress-manual { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .progress-pip { font-size: 0.68rem; padding: 2px 6px; border-radius: 5px; background: var(--bg-tertiary); border: 1px solid var(--border-color); cursor: pointer; color: var(--text-secondary); }
+    .progress-pip.active { background: var(--primary); color: white; border-color: var(--primary); }
 
-        /* Modal Alerta (Popups) */
-        .alert-modal-content { text-align: center; padding: 20px; }
-        .alert-modal-icon { font-size: 4rem; margin-bottom: 20px; }
-        .alert-modal-icon.danger { color: var(--danger); }
-        .alert-modal-icon.warning { color: var(--warning); }
-        .alert-modal-icon.info { color: var(--info); }
-        .alert-modal-msg { font-size: 1.1rem; margin-bottom: 10px; font-weight: 600; }
-        .alert-modal-sub { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 25px; }
-        .alert-modal-actions { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+    /* Badges */
+    .badge { padding: 4px 9px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; display: inline-block; }
+    .badge-dif-alta { background: #fdecea; color: #c0392b; }
+    .badge-dif-media { background: #ebf5fb; color: #2980b9; }
+    .badge-dif-baja { background: #e8f8f5; color: #1e8449; }
+    .badge-cog-alta { background: #fdecea; color: #c0392b; }
+    .badge-cog-mec { background: #eafaf1; color: #16a085; }
+    .badge-mod-ind { background: #e8f8f5; color: #1e8449; }
+    .badge-mod-grp { background: #fef9e7; color: #d68910; }
+    .badge-si { background: #fdecea; color: #c0392b; }
+    .badge-no { background: #e8f8f5; color: #1e8449; }
+    .badge-nat { background: var(--bg-tertiary); color: var(--text-secondary); }
 
-        /* Modal Recomendación */
-        .rec-container { text-align: center; padding: 40px 10px; }
-        .rec-icon { font-size: 3rem; color: var(--primary); margin-bottom: 20px; opacity: 0.8; }
-        .rec-date { font-size: 2.8rem; font-weight: 700; color: var(--primary-dark); margin: 20px 0; line-height: 1.2; font-family: 'Playfair Display', serif; }
-        .rec-reason { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 30px; background: var(--bg-primary); padding: 20px; border-radius: 15px; text-align: left; line-height: 1.6; border: 1px solid var(--border-color); white-space: pre-wrap; }
-        .rec-alert { background: rgba(231, 76, 60, 0.1); color: var(--danger); padding: 15px 20px; border-radius: 10px; margin-bottom: 30px; border: 1px solid rgba(231, 76, 60, 0.3); display: none; font-weight: 600; text-align: center; }
+    /* Celdas con sub-info */
+    .cell-block { display: flex; flex-direction: column; gap: 6px; }
+    .cell-sub { font-size: 0.75rem; color: var(--text-secondary); }
+    .lock-hint { font-size: 0.72rem; color: var(--danger); font-weight: 600; }
 
-        /* --- VENTANA ÓPTIMA POR DIFICULTAD --- */
-        .rec-optimal {
-            background: linear-gradient(135deg, rgba(52, 152, 219, 0.08), rgba(46, 204, 113, 0.08));
-            border: 1px solid rgba(52, 152, 219, 0.25);
-            padding: 18px 22px; border-radius: 14px; margin-bottom: 20px;
-            display: flex; align-items: center; gap: 15px; text-align: left;
-        }
-        .rec-optimal i { font-size: 1.8rem; color: var(--info); flex-shrink: 0; }
-        .rec-optimal-text { flex: 1; }
-        .rec-optimal-text strong { display: block; color: var(--primary-dark); font-size: 0.95rem; margin-bottom: 2px; }
-        .rec-optimal-text span { font-size: 0.82rem; color: var(--text-secondary); }
+    /* Horario recomendado */
+    .sched-cell { font-size: 0.82rem; }
+    .sched-cell .sched-day { font-weight: 600; color: var(--primary-dark); }
+    .sched-cell .sched-time { color: var(--text-secondary); font-size: 0.78rem; }
+    .badge-optimal { background: linear-gradient(135deg, rgba(52,152,219,0.15), rgba(46,204,113,0.15)); color: var(--info); border: 1px solid rgba(52,152,219,0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+    .badge-optimal.fallback { background: rgba(243,156,18,0.12); color: var(--warning); border-color: rgba(243,156,18,0.3); }
 
-        /* Badge de horario óptimo */
-        .badge-optimal {
-            background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(46, 204, 113, 0.15));
-            color: var(--info); border: 1px solid rgba(52, 152, 219, 0.3);
-            padding: 4px 10px; border-radius: 6px; font-size: 0.7rem;
-            font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-            display: inline-flex; align-items: center; gap: 4px;
-        }
-        .badge-optimal.fallback { background: rgba(243, 156, 18, 0.12); color: var(--warning); border-color: rgba(243, 156, 18, 0.3); }
+    /* Acciones */
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
 
-        /* --- POMODORO SCREEN --- */
-        .pomo-screen { position: fixed; inset: 0; background: var(--bg-primary); z-index: 10005; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
-        .pomo-screen.active { display: flex; animation: fadeIn 0.3s ease; }
-        .pomo-clock { font-size: 10rem; font-weight: 700; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1; text-shadow: 0 10px 30px var(--shadow); }
-        .pomo-task-label { color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; font-size: 0.9rem; }
-        .pomo-cycle-info { margin-top: 10px; font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
-        .pomo-controls { margin-top: 50px; display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+    /* Empty state */
+    .empty-state { text-align: center; padding: 80px 20px; color: var(--text-secondary); background: var(--bg-secondary); border-radius: 20px; border: 2px dashed var(--border-color); }
+    .empty-state i { font-size: 4rem; margin-bottom: 20px; opacity: 0.3; }
 
-        /* Empty State */
-        .empty-state { text-align: center; padding: 80px 20px; color: var(--text-secondary); background: var(--bg-secondary); border-radius: 20px; border: 2px dashed var(--border-color); grid-column: 1 / -1; }
-        .empty-state i { font-size: 4rem; margin-bottom: 20px; opacity: 0.3; }
+    /* --- MODALES --- */
+    .modal { position: fixed; inset: 0; background: var(--overlay-bg); display: flex; justify-content: center; align-items: flex-start; z-index: 10001; opacity: 0; visibility: hidden; transition: all 0.3s; padding: 50px 20px; overflow-y: auto; }
+    .modal.active { opacity: 1; visibility: visible; }
+    .modal-box { background: var(--bg-secondary); width: 100%; max-width: 850px; border-radius: 25px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); margin: auto; position: relative; border: 1px solid var(--border-color); }
+    .modal-head { padding: 25px 30px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: var(--bg-secondary); position: sticky; top: 0; z-index: 5; border-radius: 25px 25px 0 0; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--primary-dark); }
+    .modal-close { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-secondary); transition: color 0.2s; line-height: 1; }
+    .modal-close:hover { color: var(--danger); }
+    .modal-body { padding: 25px 30px; }
+    .modal-foot { padding: 20px 30px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px; background: var(--bg-tertiary); border-radius: 0 0 25px 25px; flex-wrap: wrap; }
 
-        /* Badges */
-        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-        .badge-p1 { background: #fdecea; color: #c0392b; }
-        .badge-p2 { background: #fef9e7; color: #d68910; }
-        .badge-p3 { background: #e8f8f5; color: #1e8449; }
-        .badge-d1 { background: #fdecea; color: #c0392b; }
-        .badge-d2 { background: #ebf5fb; color: #2980b9; }
-        .badge-d3 { background: #e8f8f5; color: #1e8449; }
+    /* Microtareas en modal */
+    .micro-list-item { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; padding: 10px; background: var(--bg-primary); border-radius: 10px; border: 1px solid var(--border-color); }
+    .micro-list-item input[type="text"] { flex: 2; }
+    .micro-list-item input[type="number"] { flex: 1; min-width: 90px; }
+    .micro-list-item .micro-time-hint { font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; }
+    .micro-total { background: var(--bg-tertiary); padding: 12px 16px; border-radius: 10px; margin-top: 10px; font-weight: 700; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; }
 
-        /* Animations */
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    /* Modal ver microtareas */
+    .view-micro-list { display: flex; flex-direction: column; gap: 10px; }
+    .view-micro-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--bg-primary); border-radius: 10px; border: 1px solid var(--border-color); transition: all 0.2s; }
+    .view-micro-item.done { opacity: 0.55; background: var(--bg-tertiary); }
+    .view-micro-item.done .micro-name { text-decoration: line-through; }
+    .view-micro-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; background: var(--bg-secondary); color: transparent; }
+    .view-micro-check.done { background: var(--success); border-color: var(--success); color: white; }
+    .view-micro-check:hover { transform: scale(1.1); }
+    .micro-name { flex: 1; font-size: 0.9rem; }
+    .micro-time-tag { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .main-content { padding: 80px 15px 20px; }
-            .pomo-clock { font-size: 5rem; }
-            .agenda-details-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    /* Modal energía */
+    .energy-modal-box { max-width: 480px; text-align: center; }
+    .energy-icon { font-size: 3.5rem; color: var(--primary); margin-bottom: 15px; }
+    .energy-date { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--primary-dark); margin: 10px 0; }
+    .energy-time { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 20px; }
+    .energy-question { font-size: 1.15rem; font-weight: 600; margin-bottom: 25px; color: var(--text-primary); }
+    .energy-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .main-content { padding: 80px 15px 20px; }
+        .page-title { font-size: 1.6rem; }
+        .mood-banner { flex-direction: column; align-items: flex-start; }
+    }
+</style>
 </head>
 <body>
 
-    <!-- SIDEBAR -->
-    <nav class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h2 class="sidebar-logo">Thynka</h2>
-        </div>
-        <div class="sidebar-menu">
-            <div class="menu-section-title">Navegación</div>
-            <a href="dashboard.html" class="menu-item"><i class="fas fa-home"></i> Cuenta</a>
-            <a href="tareas.html" class="menu-item active"><i class="fas fa-tasks"></i> Tareas</a>
-            <a href="horario.html" class="menu-item"><i class="fas fa-calendar-alt"></i> Horario</a>
-            <a href="examen.html" class="menu-item"><i class="fas fa-file-alt"></i> Exámenes</a>
-            
-            <div class="menu-section-title">Herramientas</div>
-            <a href="asistente.html" class="menu-item"><i class="fas fa-robot"></i> Asistente IA</a>
-            <a href="recomendaciones.html" class="menu-item"><i class="fas fa-graduation-cap"></i> Aprende</a>
-            <a href="herramientas.html" class="menu-item" id="menu-cuestionarios">
-                <i class="fas fa-question-circle"></i>
-                Herramientas
-            <a href="patron.html" class="menu-item"><i class="fas fa-chart-line"></i> Análisis</a>
-            
-            <div class="menu-section-title">Ayuda</div>
-            <a href="tutorial.html" class="menu-item"><i class="fas fa-book-open"></i> Tutorial</a>
-        </div>
-        <div class="sidebar-subjects">
-            <h4>Materias Registradas</h4>
-            <ul class="subject-list" id="subjectSidebarList"></ul>
-        </div>
-    </nav>
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-header"><h2 class="sidebar-logo">Thynka</h2></div>
+    <div class="sidebar-menu">
+        <div class="menu-section-title">Navegación</div>
+        <a class="menu-item active"><i class="fas fa-tasks"></i> Tareas</a>
+        <a class="menu-item" onclick="togglePanel('schedulePanel')"><i class="fas fa-calendar-alt"></i> Horario</a>
+        <div class="menu-section-title">Herramientas</div>
+        <a class="menu-item" onclick="askEnergy()"><i class="fas fa-bolt"></i> Estado de ánimo</a>
+        <a class="menu-item" onclick="exportData()"><i class="fas fa-download"></i> Exportar datos</a>
+    </div>
+    <div class="sidebar-subjects">
+        <h4>Materias Registradas</h4>
+        <ul class="subject-list" id="subjectSidebarList"></ul>
+    </div>
+</nav>
 
-    <!-- PANEL CONFIGURACION HORARIOS -->
-    <div class="schedule-panel" id="schedulePanel">
-        <div class="panel-header">
-            <h3><i class="fas fa-cog"></i> Configuración de Tiempo</h3>
-            <button class="btn btn-icon btn-secondary" onclick="togglePanel('schedulePanel')"><i class="fas fa-times"></i></button>
+<!-- PANEL HORARIOS -->
+<div class="schedule-panel" id="schedulePanel">
+    <div class="panel-header">
+        <h3><i class="fas fa-cog"></i> Configuración de Tiempo</h3>
+        <button class="btn btn-icon btn-secondary" onclick="togglePanel('schedulePanel')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="panel-body">
+        <div class="config-section">
+            <h4><i class="fas fa-university"></i> Horario de Clases</h4>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Indica tus días y horas de clase. El sistema evitará recomendarte tareas en estos rangos (más 1 hora de transporte).</p>
+            <div class="days-selector" id="classDaysSelector">
+                <div class="day-circle" data-day="L">L</div><div class="day-circle" data-day="M">M</div>
+                <div class="day-circle" data-day="X">X</div><div class="day-circle" data-day="J">J</div>
+                <div class="day-circle" data-day="V">V</div><div class="day-circle" data-day="S">S</div>
+                <div class="day-circle" data-day="D">D</div>
+            </div>
+            <div id="classTimeInputs"></div>
         </div>
-        <div class="panel-body">
-            <!-- Clases -->
-            <div class="config-section">
-                <h4><i class="fas fa-university"></i> Horario de Clases</h4>
-                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Indica tus días y horas de clase. El sistema evitará recomendarte tareas en estos rangos (más 1 hora de transporte).</p>
-                <div class="days-selector" id="classDaysSelector">
-                    <div class="day-circle" data-day="L">L</div>
-                    <div class="day-circle" data-day="M">M</div>
-                    <div class="day-circle" data-day="X">X</div>
-                    <div class="day-circle" data-day="J">J</div>
-                    <div class="day-circle" data-day="V">V</div>
-                    <div class="day-circle" data-day="S">S</div>
+        <div class="config-section" style="border-bottom: none;">
+            <h4><i class="fas fa-briefcase"></i> Horario de Trabajo</h4>
+            <div class="form-group">
+                <label style="font-weight: 600;">¿Trabajas actualmente?</label>
+                <select id="worksToggle" onchange="toggleWorkInputs(this.value)">
+                    <option value="no">No trabajo</option>
+                    <option value="si">Sí, trabajo</option>
+                </select>
+            </div>
+            <div id="workScheduleInputs" style="display: none;">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Indica tus turnos. Se respetará 1 hora antes y después.</p>
+                <div class="days-selector" id="workDaysSelector">
+                    <div class="day-circle" data-day="L">L</div><div class="day-circle" data-day="M">M</div>
+                    <div class="day-circle" data-day="X">X</div><div class="day-circle" data-day="J">J</div>
+                    <div class="day-circle" data-day="V">V</div><div class="day-circle" data-day="S">S</div>
                     <div class="day-circle" data-day="D">D</div>
                 </div>
-                <div id="classTimeInputs"></div>
+                <div id="workTimeInputs"></div>
             </div>
-
-            <!-- Trabajo -->
-            <div class="config-section" style="border-bottom: none;">
-                <h4><i class="fas fa-briefcase"></i> Horario de Trabajo</h4>
-                <div class="form-group">
-                    <label style="font-weight: 600;">¿Trabajas actualmente?</label>
-                    <select id="worksToggle" onchange="toggleWorkInputs(this.value)">
-                        <option value="no">No trabajo</option>
-                        <option value="si">Sí, trabajo</option>
-                    </select>
-                </div>
-                <div id="workScheduleInputs" style="display: none;">
-                    <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Indica tus turnos. Se respetará 1 hora antes y después.</p>
-                    <div class="days-selector" id="workDaysSelector">
-                        <div class="day-circle" data-day="L">L</div>
-                        <div class="day-circle" data-day="M">M</div>
-                        <div class="day-circle" data-day="X">X</div>
-                        <div class="day-circle" data-day="J">J</div>
-                        <div class="day-circle" data-day="V">V</div>
-                        <div class="day-circle" data-day="S">S</div>
-                        <div class="day-circle" data-day="D">D</div>
-                    </div>
-                    <div id="workTimeInputs"></div>
-                </div>
-            </div>
-
-            <button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="saveAllSchedules()">
-                <i class="fas fa-save"></i> Guardar en la Nube
-            </button>
         </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="saveAllSchedules()">
+            <i class="fas fa-save"></i> Guardar Horarios
+        </button>
     </div>
+</div>
 
-    <!-- OVERLAY -->
-    <div class="overlay" id="overlay"></div>
+<div class="overlay" id="overlay"></div>
+<button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
 
-    <!-- CONTROLES -->
-    <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
-    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
-
-    <!-- MODAL: FORMULARIO TAREA -->
-    <div class="modal" id="taskModal">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h3 class="modal-title" id="modalTitle">Nueva Tarea</h3>
-                <button class="modal-close" onclick="closeModal('taskModal')">&times;</button>
-            </div>
-            <div class="modal-body">
-                <form id="taskForm">
-                    <input type="hidden" id="taskId">
-                    <div class="form-row">
-                        <div class="form-group" style="flex: 2;">
-                            <label>Título *</label>
-                            <input type="text" id="taskTitle" required placeholder="Ej: Ensayo final">
-                        </div>
-                        <div class="form-group">
-                            <label>Valor (%)</label>
-                            <input type="number" id="taskGrade" placeholder="0-100" min="0" max="100">
-                            <label style="font-size:0.8rem; font-weight:400; margin-top:5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-                                <input type="checkbox" id="taskGradeUnk"> No sé
-                            </label>
-                        </div>
+<!-- MODAL: FORMULARIO TAREA -->
+<div class="modal" id="taskModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 class="modal-title" id="modalTitle">Nueva Tarea</h3>
+            <button class="modal-close" onclick="closeModal('taskModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Nombre de la tarea *</label>
+                        <input type="text" id="taskTitle" required placeholder="Ej: Ensayo final de cálculo">
                     </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Asignatura</label>
-                            <div class="inline-add">
-                                <select id="taskSubject" style="flex:2;"></select>
-                                <button type="button" class="btn btn-sm btn-secondary" onclick="addSubjectPrompt()"><i class="fas fa-plus"></i></button>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label>Tipo de Actividad</label>
-                            <select id="taskType" onchange="togglePagesField()">
-                                <option value="Tarea">Tarea</option>
-                                <option value="Proyecto">Proyecto</option>
-                                <option value="Ensayo">Ensayo</option>
-                                <option value="Presentación">Presentación</option>
-                                <option value="Laboratorio">Laboratorio</option>
-                                <option value="Lectura">Lectura</option>
-                                <option value="Investigación">Investigación</option>
-                                <option value="Estudio">Estudio</option>
-                                <option value="Ejercicios">Ejercicios</option>
-                                <option value="Hacer video">Hacer video</option>
-                                <option value="Apuntes">Apuntes</option>
-                                <option value="Preparación exposicion">Prep. Exposición</option>
-                                <option value="Curso">Curso</option>
-                            </select>
-                        </div>
-                    </div>
-                    <!-- Campo dinámico para Lectura: pide páginas y calcula por 1 min 7 s/página -->
-                    <div class="form-group" id="pagesGroup" style="display:none;">
-                        <label>Número de páginas <span style="font-weight:400; color:var(--text-secondary);">(estimamos ~1 min 7 s por página)</span></label>
+                    <div class="form-group">
+                        <label>Materia</label>
                         <div class="inline-add">
-                            <input type="number" id="taskPages" min="1" step="1" placeholder="Ej: 25" style="flex:1;" oninput="updatePagesHint()">
-                            <span id="pagesHint" style="font-size:0.8rem; color:var(--text-secondary); white-space:nowrap;"></span>
+                            <select id="taskSubject"></select>
+                            <button type="button" class="btn btn-sm btn-secondary" onclick="addSubjectPrompt()"><i class="fas fa-plus"></i></button>
                         </div>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Fecha Entrega *</label>
-                            <input type="date" id="taskDueDate" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Hora Límite</label>
-                            <input type="time" id="taskDueTime" value="23:59">
-                        </div>
-                        <div class="form-group">
-                            <label>Modalidad</label>
-                            <select id="taskMode">
-                                <option value="individual">Individual</option>
-                                <option value="grupo">Grupal</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Prioridad</label>
-                            <select id="taskPriority">
-                                <option value="alta">Alta</option>
-                                <option value="media" selected>Media</option>
-                                <option value="baja">Baja</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Dificultad</label>
-                            <select id="taskDifficulty">
-                                <option value="alta">Alta</option>
-                                <option value="media" selected>Media</option>
-                                <option value="baja">Baja</option>
-                            </select>
-                        </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="taskDesc" rows="2" placeholder="¿En qué consiste la tarea?"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha de vencimiento *</label>
+                        <input type="date" id="taskDueDate" required>
                     </div>
                     <div class="form-group">
-                        <label>Instrucciones</label>
-                        <textarea id="taskDesc" rows="2" placeholder="Descripción..."></textarea>
+                        <label>Hora límite</label>
+                        <input type="time" id="taskDueTime" value="23:59">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dificultad</label>
+                        <select id="taskDifficulty">
+                            <option value="alta">Alta</option>
+                            <option value="media" selected>Media</option>
+                            <option value="baja">Baja</option>
+                        </select>
                     </div>
                     <div class="form-group">
-                        <label>Pasos de la Actividad <span style="font-weight:400; color:var(--text-secondary);">(Afecta la duración estimada)</span></label>
-                        <div id="stepsContainer"></div>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="addStep()" style="margin-top:10px;"><i class="fas fa-plus"></i> Agregar Paso</button>
+                        <label>Carga cognitiva</label>
+                        <select id="taskCognitive">
+                            <option value="alta">Máxima concentración (cálculos, análisis, redacción)</option>
+                            <option value="mecanica">Mecánica (apuntes, diapositivas)</option>
+                        </select>
                     </div>
-                </form>
-            </div>
-            <!-- Estructura de botones conservada exactamente como me la diste -->
-            <div class="modal-foot">
-                <button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancelar</button>
-                <button class="btn btn-primary" onclick="processTask()"><i class="fas fa-magic"></i> Generar Plan</button>
-            </div>
-        </div>
-    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Modalidad de trabajo</label>
+                        <select id="taskMode" onchange="toggleGroupFields()">
+                            <option value="individual">Individual</option>
+                            <option value="grupo">Grupal</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="blockGroup" style="display:none;">
+                        <label>Bloqueo a compañeros</label>
+                        <select id="taskBlock">
+                            <option value="no">No — mi equipo puede avanzar sin mí</option>
+                            <option value="si">Sí — me están esperando para avanzar</option>
+                        </select>
+                        <div class="help">Si es "sí", esta tarea se prioriza al tope sin importar las demás.</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dependencia de terceros</label>
+                        <select id="taskDependency">
+                            <option value="no">No — puedo empezar ya</option>
+                            <option value="si">Sí — necesito que alguien me envíe datos/encuestas/parte</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Naturaleza de la tarea</label>
+                        <select id="taskNature">
+                            <option value="calculo">Cálculo numérico</option>
+                            <option value="lectura">Lectura</option>
+                            <option value="diseno">Diseño visual</option>
+                            <option value="practica">Práctica</option>
+                            <option value="escritura">Escritura</option>
+                            <option value="memorizacion">Memorización</option>
+                        </select>
+                    </div>
+                </div>
 
-    <!-- MODAL: RESULTADO RECOMENDACIÓN -->
-    <div class="modal" id="resultModal">
-        <div class="modal-box" style="max-width: 600px;">
-            <div class="modal-head">
-                <h3 class="modal-title">Plan de Acción Recomendado</h3>
-                <button class="modal-close" onclick="closeModal('resultModal')">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div id="recViewInd" class="rec-container">
-                    <div class="rec-icon"><i class="fas fa-lightbulb"></i></div>
-                    <p style="font-size:0.95rem; color:var(--text-secondary); font-weight: 500;">Para terminar a tiempo, te sugerimos empezar el:</p>
-                    <div class="rec-date" id="recDateText">--</div>
-                    <div class="rec-optimal" id="recOptimalBox" style="display:none;">
-                        <i class="fas fa-brain"></i>
-                        <div class="rec-optimal-text">
-                            <strong id="recOptimalTitle">Horario óptimo según ciencia</strong>
-                            <span id="recOptimalDesc">--</span>
+                <!-- Sección de tiempo estimado / microtareas -->
+                <div class="config-section" style="margin-top: 10px;">
+                    <h4><i class="fas fa-stopwatch"></i> Tiempo estimado</h4>
+                    <div class="form-group">
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <input type="checkbox" id="useMicrotasks" onchange="toggleMicrotasksForm()" style="width:auto;">
+                            Esta tarea tiene microtareas (dividir el tiempo)
+                        </label>
+                        <div class="help">Si la dejas como tarea única, ingresas un solo tiempo. Si activas microtareas, ingresas el tiempo de cada una y se suma el total.</div>
+                    </div>
+
+                    <div id="singleTimeGroup">
+                        <div class="form-group">
+                            <label>Tiempo estimado total (minutos)</label>
+                            <input type="number" id="taskTime" min="1" step="1" placeholder="Ej: 90" value="60">
+                            <div class="help" id="singleTimeHint">≈ 1 h 30 min</div>
                         </div>
                     </div>
-                    <div class="rec-reason" id="recReasonText">Calculando...</div>
-                    <div class="rec-alert" id="recAlert"><i class="fas fa-exclamation-circle"></i> ¡Alerta! Tiempo justo. Se recomienda empezar ya.</div>
-                </div>
 
-                <div id="recViewGroup" style="display:none; padding:30px 0;">
-                    <p style="margin-bottom:20px; text-align:center;">Tarea grupal. Coordina con tu equipo:</p>
-                    <div class="form-row">
-                        <div class="form-group"><label>Fecha de Inicio</label><input type="date" id="manualStartDate"></div>
-                        <div class="form-group"><label>Hora de Inicio</label><input type="time" id="manualStartTime"></div>
+                    <div id="microtasksGroup" style="display:none;">
+                        <label>Microtareas</label>
+                        <div id="microtasksContainer"></div>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="addMicroForm()" style="margin-top:8px;"><i class="fas fa-plus"></i> Agregar microtarea</button>
+                        <div class="micro-total">
+                            <span><i class="fas fa-clock"></i> Total estimado</span>
+                            <span id="microTotalDisplay">0 min</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="modal-foot" style="justify-content: center;">
-                <button class="btn btn-secondary" id="btnRecalc" onclick="recalculate()"><i class="fas fa-sync"></i> Nueva Opción</button>
-                <button class="btn btn-success" onclick="confirmSave()"><i class="fas fa-check"></i> Confirmar y Guardar</button>
+            </form>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveTask()"><i class="fas fa-save"></i> Guardar y enviar al horario</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: VER MICROTAREAS -->
+<div class="modal" id="viewMicroModal">
+    <div class="modal-box" style="max-width: 620px;">
+        <div class="modal-head">
+            <h3 class="modal-title" id="viewMicroTitle">Microtareas</h3>
+            <button class="modal-close" onclick="closeModal('viewMicroModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="viewMicroProgress" style="margin-bottom:18px;"></div>
+            <div class="view-micro-list" id="viewMicroList"></div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-secondary" onclick="closeModal('viewMicroModal')">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: ENERGÍA / ESTADO DE ÁNIMO -->
+<div class="modal" id="energyModal">
+    <div class="modal-box energy-modal-box">
+        <div class="modal-head">
+            <h3 class="modal-title">Hola, ¿cómo estás?</h3>
+            <button class="modal-close" onclick="closeModal('energyModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="energy-icon"><i class="fas fa-hand-sparkles"></i></div>
+            <div class="energy-date" id="energyDate">--</div>
+            <div class="energy-time" id="energyTime">--</div>
+            <div class="energy-question">¿Tienes energía ahora mismo?</div>
+            <div class="energy-actions">
+                <button class="btn btn-success" onclick="setEnergy('si')"><i class="fas fa-bolt"></i> Sí, tengo energía</button>
+                <button class="btn btn-danger" onclick="setEnergy('no')"><i class="fas fa-battery-quarter"></i> No, estoy cansado/a</button>
+                <button class="btn btn-secondary" onclick="setEnergy('mas-tarde')">Prefiero omitir</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- POMODORO SCREEN -->
-    <div class="pomo-screen" id="pomoScreen">
-        <div style="max-width: 800px; width: 100%;">
-            <div class="pomo-task-label">Enfocándose en:</div>
-            <h2 style="color: var(--primary-dark); margin-bottom: 20px; font-size: 1.5rem;" id="pomoTaskName">Tarea</h2>
-            <div class="pomo-clock" id="pomoClock">25:00</div>
-            <div class="pomo-cycle-info" id="pomoCycleInfo">Ciclo 1 de 3</div>
-            
-            <div class="pomo-controls">
-                <button class="btn btn-success btn-lg" id="pomoPlay" onclick="togglePomo()"><i class="fas fa-play"></i> Iniciar</button>
-                <button class="btn btn-secondary btn-lg" onclick="resetPomo()"><i class="fas fa-redo"></i> Reset</button>
-                <button class="btn btn-danger btn-lg" onclick="closePomo()"><i class="fas fa-times"></i> Salir</button>
+<!-- MODAL: RECOMENDACIÓN DE HORARIO -->
+<div class="modal" id="resultModal">
+    <div class="modal-box" style="max-width: 600px;">
+        <div class="modal-head">
+            <h3 class="modal-title">Horario recomendado</h3>
+            <button class="modal-close" onclick="closeModal('resultModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div style="text-align:center; padding: 20px 0;">
+                <div style="font-size: 3rem; color: var(--info); margin-bottom: 15px;"><i class="fas fa-lightbulb"></i></div>
+                <p style="font-size:0.95rem; color:var(--text-secondary);">Para terminar a tiempo, te sugiero empezar el:</p>
+                <div style="font-size: 2.4rem; font-weight: 700; color: var(--primary-dark); margin: 15px 0; font-family: 'Playfair Display', serif;" id="recDateText">--</div>
+                <div id="recOptimalBox" style="display:none; background: linear-gradient(135deg, rgba(52,152,219,0.08), rgba(46,204,113,0.08)); border: 1px solid rgba(52,152,219,0.25); padding: 16px 20px; border-radius: 14px; margin-bottom: 18px; display:flex; align-items:center; gap:14px; text-align:left;">
+                    <i class="fas fa-brain" style="font-size:1.6rem; color: var(--info);"></i>
+                    <div>
+                        <strong id="recOptimalTitle" style="display:block; color: var(--primary-dark); font-size:0.95rem;"></strong>
+                        <span id="recOptimalDesc" style="font-size:0.82rem; color: var(--text-secondary);"></span>
+                    </div>
+                </div>
+                <div id="recReasonText" style="font-size:0.92rem; color:var(--text-secondary); background: var(--bg-primary); padding: 16px; border-radius: 12px; text-align: left; line-height: 1.6; border: 1px solid var(--border-color); white-space: pre-wrap;">Calculando...</div>
+                <div id="recAlert" style="background: rgba(231,76,60,0.1); color: var(--danger); padding: 12px 18px; border-radius: 10px; margin-top: 15px; border: 1px solid rgba(231,76,60,0.3); display:none; font-weight: 600;"></div>
             </div>
+        </div>
+        <div class="modal-foot" style="justify-content: center;">
+            <button class="btn btn-secondary" id="btnRecalc" onclick="recalculate()"><i class="fas fa-sync"></i> Nueva opción</button>
+            <button class="btn btn-success" onclick="confirmSchedule()"><i class="fas fa-check"></i> Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Gestión de Tareas</h1>
+            <p style="color:var(--text-secondary); font-size:0.95rem; margin-top:5px;">Ordenadas por urgencia, energía y carga cognitiva</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="togglePanel('schedulePanel')"><i class="fas fa-cog"></i> Horarios</button>
+            <button class="btn btn-secondary" onclick="askEnergy()"><i class="fas fa-bolt"></i> Estado de ánimo</button>
+            <button class="btn btn-primary" onclick="openNewTask()"><i class="fas fa-plus"></i> Nueva Tarea</button>
         </div>
     </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="main-content">
-        <div class="page-header">
-            <div>
-                <h1 class="page-title">Gestión de Tareas</h1>
-                <p style="color:var(--text-secondary); font-size:0.95rem; margin-top:5px;">Planificación inteligente basada en tu tiempo real</p>
-            </div>
-            <div style="display:flex; gap:15px;">
-                <button class="btn btn-secondary" onclick="togglePanel('schedulePanel')"><i class="fas fa-cog"></i> Configurar Horarios</button>
-                <button class="btn btn-primary" onclick="openModal('taskModal')"><i class="fas fa-plus"></i> Nueva Tarea</button>
-            </div>
+    <!-- BANNER ESTADO DE ÁNIMO -->
+    <div class="mood-banner" id="moodBanner">
+        <div class="mood-icon"><i class="fas fa-hand-sparkles"></i></div>
+        <div class="mood-text">
+            <div class="mood-greeting" id="moodGreeting">Cargando...</div>
+            <div class="mood-sub" id="moodSub"></div>
         </div>
-
-        <!-- STATS GRID -->
-        <div class="stats-grid">
-            <div class="stat-card danger">
-                <i class="fas fa-exclamation-triangle stat-icon"></i>
-                <div class="stat-value" id="statOverdue">0</div>
-                <div class="stat-label">Tareas Vencidas</div>
-            </div>
-            <div class="stat-card warning">
-                <i class="fas fa-clock stat-icon"></i>
-                <div class="stat-value" id="statPending">0</div>
-                <div class="stat-label">Pendientes Hoy</div>
-            </div>
-            <div class="stat-card success">
-                <i class="fas fa-check-circle stat-icon"></i>
-                <div class="stat-value" id="statCompleted">0</div>
-                <div class="stat-label">Completadas</div>
-            </div>
-            <div class="stat-card">
-                <i class="fas fa-layer-group stat-icon"></i>
-                <div class="stat-value" id="statTotal">0</div>
-                <div class="stat-label">Total Tareas</div>
-            </div>
+        <div class="mood-actions">
+            <button class="btn btn-sm btn-success" onclick="setEnergy('si')"><i class="fas fa-bolt"></i> Tengo energía</button>
+            <button class="btn btn-sm btn-danger" onclick="setEnergy('no')"><i class="fas fa-battery-quarter"></i> Cansado/a</button>
         </div>
+    </div>
 
-        <!-- FILTROS -->
-        <div class="filters-card">
-            <div class="filters-header">
-                <h4 style="color: var(--primary-dark); font-size: 1.1rem;"><i class="fas fa-filter"></i> Filtros</h4>
-            </div>
-            <div class="filter-grid">
-                <div>
-                    <label class="detail-label">Ordenar por</label>
-                    <select id="filterSort" onchange="renderView()">
-                        <option value="recStart">Fecha Recomendada</option>
-                        <option value="dueDate">Vencimiento</option>
-                        <option value="priority">Prioridad</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="detail-label">Materia</label>
-                    <select id="filterSubject" onchange="renderView()">
-                        <option value="all">Todas</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="detail-label">Tiempo</label>
-                    <select id="filterTime" onchange="renderView()">
-                        <option value="all">Todas</option>
-                        <option value="3days">Próximos 3 días</option>
-                        <option value="week">Esta semana</option>
-                    </select>
-                </div>
-            </div>
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card danger">
+            <i class="fas fa-exclamation-triangle stat-icon"></i>
+            <div class="stat-value" id="statOverdue">0</div>
+            <div class="stat-label">Vencidas / Hoy</div>
         </div>
-
-        <!-- VISTAS -->
-        <div class="view-tabs">
-            <div class="view-tab active" onclick="setView('agenda')">Vista Agenda</div>
-            <div class="view-tab" onclick="setView('table')">Vista Tabla</div>
+        <div class="stat-card warning">
+            <i class="fas fa-clock stat-icon"></i>
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">Próximas (3 días)</div>
         </div>
+        <div class="stat-card success">
+            <i class="fas fa-check-circle stat-icon"></i>
+            <div class="stat-value" id="statCompleted">0</div>
+            <div class="stat-label">Completadas</div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-layer-group stat-icon"></i>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">Total activas</div>
+        </div>
+    </div>
 
-        <div id="agendaContainer"></div>
-        <div id="tableContainer" style="display:none; overflow-x:auto;"></div>
-    </main>
+    <!-- TABLA -->
+    <div class="table-wrap">
+        <table class="data-table" id="taskTable">
+            <thead><tr>
+                <th>Tarea</th>
+                <th>Descripción</th>
+                <th>Materia</th>
+                <th>Vencimiento <small>días para vencer</small></th>
+                <th>Tiempo estimado</th>
+                <th>Microtareas</th>
+                <th>Progreso</th>
+                <th>Dificultad <small>alta → baja</small></th>
+                <th>Carga cognitiva <small>concentración primero</small></th>
+                <th>Modalidad <small>individual primero</small></th>
+                <th>Dependencia <small>no primero</small></th>
+                <th>Naturaleza <small>orden: cálculo, lectura, diseño, práctica, escritura, memorización</small></th>
+                <th>Horario asignado</th>
+                <th>Acciones</th>
+            </tr></thead>
+            <tbody id="taskTbody"></tbody>
+        </table>
+    </div>
+    <div id="emptyState" class="empty-state" style="display:none;">
+        <i class="fas fa-inbox"></i>
+        <p>No hay tareas activas. Crea una con "Nueva Tarea".</p>
+    </div>
+</main>
 
-    <script type="module">
-        // --- 1. CONFIGURACIÓN E INICIALIZACIÓN ---
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getDatabase, ref, set, push, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+<script>
+/* ============================================================
+   Thynka — nueva vista en tabla.
+   Conserva: paleta de colores original + motor de "enviar tarea
+   al horario" (recomendación de franja, panel clases/trabajo,
+   notificaciones). Todo lo demás es nuevo.
+   Persistencia: localStorage (archivo autocontenido, sin Firebase).
+   ============================================================ */
 
-        const config = {
-            apiKey: "AIzaSyBH42jsEEaEOFa02LhD59aDkwFfo_RVVB4",
-            authDomain: "thynka-1dd68.firebaseapp.com",
-            databaseURL: "https://thynka-1dd68-default-rtdb.firebaseio.com",
-            projectId: "thynka-1dd68",
-            storageBucket: "thynka-1dd68.appspot.com",
-            messagingSenderId: "704622327906",
-            appId: "1:704622327906:web:57c4efb9da7b935b80f93b"
-        };
+const $ = id => document.getElementById(id);
 
-        const app = initializeApp(config);
-        const auth = getAuth(app);
-        const db = getDatabase(app);
+// --- ESTADO GLOBAL ---
+let DB = loadDB();
+let tempTaskData = null;
+let energyState = loadEnergy(); // { value: 'si'|'no'|null, askedAt: timestamp }
+let lastChecked = new Set();
 
-        let uid = null;
-        // FIX: agregamos exams y studyBlocks. Antes no existian en la
-        // memoria local, por eso el motor de recomendacion podia
-        // sugerir tareas encima de un examen o de sus bloques de estudio.
-        let DB = { tasks: {}, subjects: {}, settings: {}, classSchedule: {}, workSchedule: {}, exams: {}, studyBlocks: {} };
-        let tempTaskData = null;
-        
-        // Pomodoro State
-        let pomoState = {
-            interval: null,
-            timeLeft: 0,
-            totalDuration: 0,
-            cycles: 0,
-            currentCycle: 0,
-            isBreak: false,
-            taskId: null,
-            endTime: null
-        };
+function loadDB() {
+    try {
+        const raw = localStorage.getItem('thynka_db');
+        if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return { tasks: {}, subjects: {}, settings: { works: 'no' }, classSchedule: {}, workSchedule: {} };
+}
+function saveDB() { localStorage.setItem('thynka_db', JSON.stringify(DB)); }
+function loadEnergy() {
+    try { return JSON.parse(localStorage.getItem('thynka_energy')) || { value: null, askedAt: 0 }; }
+    catch(e) { return { value: null, askedAt: 0 }; }
+}
+function saveEnergy() { localStorage.setItem('thynka_energy', JSON.stringify(energyState)); }
 
-        const $ = id => document.getElementById(id);
+// --- TEMA ---
+$('themeToggle').onclick = () => {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('theme', t);
+    $('themeToggle').innerHTML = t === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+};
+if (localStorage.getItem('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    $('themeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+}
 
-        // --- 2. AUTENTICACIÓN Y SINCRONIZACIÓN ---
-        onAuthStateChanged(auth, user => {
-            if (user) {
-                uid = user.uid;
-                listen('tasks');
-                listen('subjects');
-                listen('classSchedule');
-                listen('workSchedule');
-                listen('exams');        // NUEVO: para no recomendar sobre exámenes
-                listen('studyBlocks');  // NUEVO: para no recomendar sobre bloques de estudio
-                onValue(ref(db, `users/${uid}`), snap => {
-                    if(snap.exists()) DB.settings = snap.val();
-                    renderSidebarSubjects();
-                    loadScheduleUI(); 
-                });
-            } else { window.location.href = 'index.html'; }
+// --- MENÚ / OVERLAY ---
+$('menuToggle').onclick = () => $('sidebar').classList.toggle('active');
+$('overlay').onclick = () => {
+    ['sidebar', 'schedulePanel'].forEach(el => $(el).classList.remove('active'));
+    $('overlay').classList.remove('active');
+};
+window.togglePanel = id => { $(id).classList.toggle('active'); $('overlay').classList.toggle('active'); };
+window.openModal = id => { $(id).classList.add('active'); };
+window.closeModal = id => { $(id).classList.remove('active'); };
+
+// ============================================================
+// MATERIAS
+// ============================================================
+function populateSubjects() {
+    const sel = $('taskSubject');
+    const opts = Object.entries(DB.subjects).map(([id, s]) => `<option value="${id}">${s.name}</option>`).join('');
+    sel.innerHTML = opts || `<option value="general">General</option>`;
+    if (Object.keys(DB.subjects).length === 0) {
+        if (!DB.subjects.general) DB.subjects.general = { name: 'General', color: '#9a9a9a' };
+        sel.innerHTML = `<option value="general">General</option>`;
+    }
+}
+function renderSidebarSubjects() {
+    $('subjectSidebarList').innerHTML = Object.entries(DB.subjects).map(([id, s]) => `
+        <li class="subject-list-item">
+            <div class="subject-dot" style="background:${s.color}"></div>
+            <span>${s.name}</span>
+        </li>`).join('');
+}
+window.addSubjectPrompt = () => {
+    const n = prompt("Nombre de la nueva materia:");
+    if (n) {
+        const id = 'sub_' + Date.now();
+        const color = `hsl(${Math.floor(Math.random()*360)}, 60%, 65%)`;
+        DB.subjects[id] = { name: n, color };
+        saveDB(); populateSubjects(); renderSidebarSubjects();
+    }
+};
+
+// ============================================================
+// HORARIOS (CLASES / TRABAJO) — conservado del original
+// ============================================================
+function setupDaySelector(containerId, inputContainerId, dataKey) {
+    const container = $(containerId);
+    if (!container) return;
+    container.querySelectorAll('.day-circle').forEach(btn => {
+        const day = btn.dataset.day;
+        if (DB[dataKey] && DB[dataKey][day]) btn.classList.add('selected');
+        btn.onclick = () => { btn.classList.toggle('selected'); renderTimeInputs(container, inputContainerId, dataKey); };
+    });
+    renderTimeInputs(container, inputContainerId, dataKey);
+}
+function renderTimeInputs(container, inputContainerId, dataKey) {
+    const inputsDiv = $(inputContainerId);
+    const names = {L:'Lunes', M:'Martes', X:'Miércoles', J:'Jueves', V:'Viernes', S:'Sábado', D:'Domingo'};
+    const selectedDays = Array.from(container.querySelectorAll('.day-circle.selected')).map(b => b.dataset.day);
+    inputsDiv.innerHTML = selectedDays.map(d => `
+        <div style="margin-top:15px; padding:15px; background:var(--bg-primary); border-radius:10px; border:1px solid var(--border-color);">
+            <label style="font-weight:600; margin-bottom:8px; display:block;">${names[d]}</label>
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1"><input type="time" id="${dataKey}_${d}S" value="${DB[dataKey]?.[d]?.start || '08:00'}"></div>
+                <div style="flex:1"><input type="time" id="${dataKey}_${d}E" value="${DB[dataKey]?.[d]?.end || '14:00'}"></div>
+            </div>
+        </div>`).join('');
+}
+window.toggleWorkInputs = (val) => {
+    $('workScheduleInputs').style.display = val === 'si' ? 'block' : 'none';
+    if (val === 'si') setupDaySelector('workDaysSelector', 'workTimeInputs', 'workSchedule');
+};
+function loadScheduleUI() {
+    setupDaySelector('classDaysSelector', 'classTimeInputs', 'classSchedule');
+    if (DB.settings.works === 'si') {
+        $('worksToggle').value = 'si';
+        $('workScheduleInputs').style.display = 'block';
+        setupDaySelector('workDaysSelector', 'workTimeInputs', 'workSchedule');
+    }
+}
+window.saveAllSchedules = () => {
+    DB.settings.works = $('worksToggle').value;
+    const classData = {};
+    document.querySelectorAll('#classDaysSelector .day-circle.selected').forEach(btn => {
+        const d = btn.dataset.day;
+        classData[d] = { start: $(`classSchedule_${d}S`).value, end: $(`classSchedule_${d}E`).value };
+    });
+    DB.classSchedule = classData;
+    const workData = {};
+    if ($('worksToggle').value === 'si') {
+        document.querySelectorAll('#workDaysSelector .day-circle.selected').forEach(btn => {
+            const d = btn.dataset.day;
+            workData[d] = { start: $(`workSchedule_${d}S`).value, end: $(`workSchedule_${d}E`).value };
         });
+    }
+    DB.workSchedule = workData;
+    saveDB();
+    alert("Horarios guardados. Se usarán al asignar la próxima tarea al horario.");
+    renderAll();
+};
 
-        function listen(path) {
-            onValue(ref(db, `${path}/${uid}`), snap => {
-                DB[path] = snap.val() || {};
-                if(path === 'subjects') { populateSubjects(); renderSidebarSubjects(); }
-                if(path === 'tasks') { 
-                    renderView(); 
-                    updateStats(); 
-                    window._thynkaDB = DB; // <--- LÍNEA NUEVA
-                }
-                if(path === 'classSchedule' || path === 'workSchedule') loadScheduleUI();
-            });
+// ============================================================
+// MOTOR DE RECOMENDACIÓN DE HORARIO (conservado del original)
+// ============================================================
+const OPTIMAL_WINDOWS = {
+    alta:  { start: 9 * 60,  end: 12 * 60, label: '9:00 AM – 12:00 PM', desc: 'Mejor foco analítico de la mañana (pico de alerta cognitiva).' },
+    media: { start: 14 * 60, end: 16 * 60, label: '2:00 PM – 4:00 PM',  desc: 'Recuperación productiva de la tarde tras el almuerzo.' },
+    baja:  { start: 0,        end: 24 * 60, label: 'Cualquier horario',   desc: 'Tarea sencilla: no requiere ventana específica.' }
+};
+function isInOptimalWindow(start, end, difficulty) {
+    const w = OPTIMAL_WINDOWS[difficulty] || OPTIMAL_WINDOWS.baja;
+    const startMins = start.getHours() * 60 + start.getMinutes();
+    const endMins   = end.getHours()   * 60 + end.getMinutes();
+    return startMins >= w.start && endMins <= w.end;
+}
+function isTimeSlotValid(start, end, ignoreSleep = false) {
+    const startMins = start.getHours() * 60 + start.getMinutes();
+    const endMins = end.getHours() * 60 + end.getMinutes();
+    const dayMap = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+    const dayLetter = dayMap[start.getDay()];
+    if (!ignoreSleep) {
+        if (startMins >= 22*60 || startMins < 8*60 || endMins >= 22*60 || endMins < 8*60) return false;
+    }
+    if (DB.classSchedule && DB.classSchedule[dayLetter]) {
+        const sch = DB.classSchedule[dayLetter];
+        const classStart = new Date(start); classStart.setHours(parseInt(sch.start.split(':')[0]), parseInt(sch.start.split(':')[1]), 0, 0);
+        const classEnd = new Date(start); classEnd.setHours(parseInt(sch.end.split(':')[0]), parseInt(sch.end.split(':')[1]), 0, 0);
+        const transIda = new Date(classStart.getTime() - 60 * 60000);
+        const transVuelta = new Date(classEnd.getTime() + 60 * 60000);
+        if (start < transVuelta && end > transIda) return false;
+    }
+    if (DB.settings.works === 'si' && DB.workSchedule && DB.workSchedule[dayLetter]) {
+        const wrk = DB.workSchedule[dayLetter];
+        const workStart = new Date(start); workStart.setHours(parseInt(wrk.start.split(':')[0]), parseInt(wrk.start.split(':')[1]), 0, 0);
+        const workEnd = new Date(start); workEnd.setHours(parseInt(wrk.end.split(':')[0]), parseInt(wrk.end.split(':')[1]), 0, 0);
+        const transIda = new Date(workStart.getTime() - 60 * 60000);
+        const transVuelta = new Date(workEnd.getTime() + 60 * 60000);
+        if (start < transVuelta && end > transIda) return false;
+    }
+    const startTS = start.getTime(), endTS = end.getTime();
+    for (let id in DB.tasks) {
+        const t = DB.tasks[id];
+        if (t.recommendedStart && t.recommendedEnd) {
+            const tStart = new Date(t.recommendedStart).getTime();
+            const tEnd = new Date(t.recommendedEnd).getTime();
+            if (startTS < tEnd && endTS > tStart) return false;
         }
+    }
+    return true;
+}
+function generateRecommendation(task) {
+    const now = new Date();
+    const due = new Date(task.dueDate + 'T' + (task.dueTime || '23:59'));
+    const duration = task.estimatedDuration;
+    const dFactor = task.difficulty === 'alta' ? 0.6 : (task.difficulty === 'media' ? 0.7 : 0.9);
+    const totalMinsRemaining = (due - now) / (1000 * 60);
+    let limitOffset = Math.max(30, totalMinsRemaining * dFactor);
+    const limitDate = new Date(now.getTime() + limitOffset * 60000);
+    let foundSlot = null;
+    let isEmergencyOverride = false;
+    let usedOptimalWindow = false;
 
-        // --- 3. INTERFAZ GENERAL (THEME, MENUS) ---
-        $('themeToggle').onclick = () => {
-            const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', t);
-            localStorage.setItem('theme', t);
-            $('themeToggle').innerHTML = t === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-        };
-        if(localStorage.getItem('theme') === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            $('themeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+    const searchSlots = (allowSleep, optWin) => {
+        let attempts = 0;
+        while (attempts < 100) {
+            const window = limitDate.getTime() - now.getTime();
+            if (window <= 0) return null;
+            const randomOffset = Math.random() * window;
+            const proposedStart = new Date(now.getTime() + randomOffset);
+            const proposedEnd = new Date(proposedStart.getTime() + duration * 60000);
+            proposedStart.setSeconds(0, 0); proposedEnd.setSeconds(0, 0);
+            if (optWin && !isInOptimalWindow(proposedStart, proposedEnd, task.difficulty)) { attempts++; continue; }
+            if (proposedEnd < due && isTimeSlotValid(proposedStart, proposedEnd, allowSleep)) return { start: proposedStart, end: proposedEnd };
+            attempts++;
         }
-        
-        $('menuToggle').onclick = () => $('sidebar').classList.toggle('active');
-        $('overlay').onclick = () => {
-            ['sidebar', 'schedulePanel'].forEach(el => $(el).classList.remove('active'));
-            $('overlay').classList.remove('active');
-        };
+        let currentScan = new Date(now.getTime() + 15 * 60000);
+        while (currentScan < limitDate) {
+            const proposedEnd = new Date(currentScan.getTime() + duration * 60000);
+            if (optWin && !isInOptimalWindow(currentScan, proposedEnd, task.difficulty)) { currentScan.setMinutes(currentScan.getMinutes() + 15); continue; }
+            if (proposedEnd < due && isTimeSlotValid(currentScan, proposedEnd, allowSleep)) return { start: new Date(currentScan), end: proposedEnd };
+            currentScan.setMinutes(currentScan.getMinutes() + 30);
+        }
+        return null;
+    };
 
-        window.togglePanel = id => { $(id).classList.toggle('active'); $('overlay').classList.toggle('active'); };
-        window.openModal = id => { $(id).classList.add('active'); };
-        window.closeModal = id => { $(id).classList.remove('active'); };
+    const difficultyKey = task.difficulty || 'media';
+    const requireWindow = difficultyKey !== 'baja';
+    foundSlot = searchSlots(false, requireWindow ? difficultyKey : null);
+    if (foundSlot) usedOptimalWindow = true;
+    if (!foundSlot) foundSlot = searchSlots(false, null);
+    if (!foundSlot) {
+        const hoursLeft = (due - now) / (1000 * 60 * 60);
+        if (hoursLeft <= 24 || task.difficulty === 'alta') {
+            foundSlot = searchSlots(true, null);
+            if (foundSlot) isEmergencyOverride = true;
+        }
+    }
 
-        // --- 4. GESTIÓN DE MATERIAS ---
-        function populateSubjects() {
-            const sel = $('taskSubject');
-            sel.innerHTML = Object.entries(DB.subjects).map(([id, s]) => 
-                `<option value="${id}">${s.name}</option>`
-            ).join('');
-            if(Object.keys(DB.subjects).length > 0) sel.value = Object.keys(DB.subjects)[0];
+    if (foundSlot) {
+        let alert = null;
+        if (isEmergencyOverride) alert = "⚠️ Modo emergencia: se asignó en horario de sueño porque la tarea es urgente y no hay otros cupos.";
+        return { start: foundSlot.start, end: foundSlot.end, duration, limitUsed: limitOffset, alert, usedOptimalWindow, difficulty: difficultyKey };
+    } else {
+        return { start: limitDate, end: new Date(limitDate.getTime() + duration * 60000), duration, limitUsed: limitOffset, alert: "¡Urgente! No se encontraron huecos óptimos.", usedOptimalWindow: false, difficulty: difficultyKey };
+    }
+}
+
+// ============================================================
+// FORMULARIO DE TAREA
+// ============================================================
+window.openNewTask = () => {
+    resetForm();
+    populateSubjects();
+    openModal('taskModal');
+};
+function resetForm() {
+    $('taskForm').reset();
+    $('taskId').value = '';
+    $('taskTime').value = '60';
+    $('microtasksContainer').innerHTML = '';
+    $('useMicrotasks').checked = false;
+    toggleMicrotasksForm();
+    updateSingleTimeHint();
+    toggleGroupFields();
+    $('modalTitle').innerText = "Nueva Tarea";
+}
+window.toggleGroupFields = () => {
+    const isGroup = $('taskMode').value === 'grupo';
+    $('blockGroup').style.display = isGroup ? 'block' : 'none';
+    if (!isGroup) $('taskBlock').value = 'no';
+};
+window.toggleMicrotasksForm = () => {
+    const use = $('useMicrotasks').checked;
+    $('singleTimeGroup').style.display = use ? 'none' : 'block';
+    $('microtasksGroup').style.display = use ? 'block' : 'none';
+    if (use && $('microtasksContainer').children.length === 0) addMicroForm();
+    recalcMicroTotal();
+};
+window.updateSingleTimeHint = () => {
+    const m = parseInt($('taskTime').value, 10) || 0;
+    $('singleTimeHint').innerText = m > 0 ? '≈ ' + formatMinutes(m) : '';
+};
+$('taskTime').addEventListener('input', updateSingleTimeHint);
+
+window.addMicroForm = (name='', time='') => {
+    const div = document.createElement('div');
+    div.className = 'micro-list-item';
+    div.innerHTML = `<input type="text" placeholder="Microtarea..." value="${name}">
+        <input type="number" min="1" step="1" placeholder="min" value="${time}" oninput="recalcMicroTotal()">
+        <span class="micro-time-hint">min</span>
+        <button type="button" class="btn btn-sm btn-icon btn-danger" onclick="this.parentElement.remove(); recalcMicroTotal();"><i class="fas fa-times"></i></button>`;
+    div.querySelector('input[type="number"]').addEventListener('input', recalcMicroTotal);
+    $('microtasksContainer').appendChild(div);
+    recalcMicroTotal();
+};
+window.recalcMicroTotal = () => {
+    let total = 0;
+    document.querySelectorAll('#microtasksContainer input[type="number"]').forEach(i => { total += parseInt(i.value, 10) || 0; });
+    $('microTotalDisplay').innerText = formatMinutes(total);
+};
+
+function collectMicrotasksFromForm() {
+    const items = [];
+    document.querySelectorAll('#microtasksContainer .micro-list-item').forEach(div => {
+        const name = div.querySelector('input[type="text"]').value.trim();
+        const time = parseInt(div.querySelector('input[type="number"]').value, 10) || 0;
+        if (name) items.push({ name, time, done: false });
+    });
+    return items;
+}
+
+window.saveTask = () => {
+    const id = $('taskId').value;
+    const title = $('taskTitle').value.trim();
+    if (!title) return alert("Ingresa un nombre para la tarea.");
+    if (!$('taskDueDate').value) return alert("Ingresa la fecha de vencimiento.");
+
+    const useMicro = $('useMicrotasks').checked;
+    const microtasks = useMicro ? collectMicrotasksFromForm() : [];
+    let estimatedDuration;
+    if (useMicro) {
+        estimatedDuration = microtasks.reduce((a, m) => a + (m.time || 0), 0);
+        if (estimatedDuration <= 0) return alert("Agrega al menos una microtarea con tiempo.");
+    } else {
+        estimatedDuration = parseInt($('taskTime').value, 10) || 0;
+        if (estimatedDuration <= 0) return alert("Ingresa un tiempo estimado válido.");
+    }
+
+    const taskObj = {
+        title,
+        description: $('taskDesc').value.trim(),
+        subjectId: $('taskSubject').value || 'general',
+        dueDate: $('taskDueDate').value,
+        dueTime: $('taskDueTime').value || '23:59',
+        difficulty: $('taskDifficulty').value,
+        cognitive: $('taskCognitive').value,
+        mode: $('taskMode').value,
+        block: $('taskMode').value === 'grupo' ? $('taskBlock').value : 'no',
+        dependency: $('taskDependency').value,
+        nature: $('taskNature').value,
+        useMicrotasks: useMicro,
+        microtasks: microtasks,
+        estimatedDuration: estimatedDuration,
+        progress: 0,           // 0,20,40,60,80,100
+        completed: false,
+        createdAt: Date.now()
+    };
+
+    // Si se está editando, conservar progreso y microtareas-done
+    if (id && DB.tasks[id]) {
+        const old = DB.tasks[id];
+        taskObj.progress = old.progress || 0;
+        taskObj.completed = old.completed || false;
+        if (useMicro && old.microtasks && old.microtasks.length === microtasks.length) {
+            microtasks.forEach((m, i) => { m.done = old.microtasks[i].done; });
+            taskObj.microtasks = microtasks;
         }
-        function renderSidebarSubjects() {
-            $('subjectSidebarList').innerHTML = Object.entries(DB.subjects).map(([id, s]) => `
-                <li class="subject-list-item" onclick="filterBySubject('${id}')">
-                    <div class="subject-dot" style="background:${s.color}"></div>
-                    <span>${s.name}</span>
-                </li>
-            `).join('');
-            
-            const filterSubj = $('filterSubject');
-            filterSubj.innerHTML = `<option value="all">Todas</option>` + Object.entries(DB.subjects).map(([id, s]) => 
-                `<option value="${id}">${s.name}</option>`
-            ).join('');
-        }
-        window.filterBySubject = (id) => { $('filterSubject').value = id; renderView(); $('sidebar').classList.remove('active'); };
-        window.addSubjectPrompt = () => {
-            const n = prompt("Nombre de la nueva materia:");
-            if(n) {
-                const color = `hsl(${Math.random()*360}, 60%, 65%)`;
-                const newRef = push(ref(db, `subjects/${uid}`));
-                set(newRef, { name: n, color: color });
+        taskObj.recommendedStart = old.recommendedStart;
+        taskObj.recommendedEnd = old.recommendedEnd;
+        taskObj.usedOptimalWindow = old.usedOptimalWindow;
+        taskObj.optimalDifficulty = old.optimalDifficulty;
+    }
+
+    tempTaskData = taskObj;
+    closeModal('taskModal');
+
+    // Enviar al horario (motor de recomendación)
+    performCalculation();
+    openModal('resultModal');
+};
+
+function performCalculation() {
+    const rec = generateRecommendation(tempTaskData);
+    tempTaskData.recommendedStart = rec.start.toISOString();
+    tempTaskData.recommendedEnd = rec.end.toISOString();
+    tempTaskData.usedOptimalWindow = !!rec.usedOptimalWindow;
+    tempTaskData.optimalDifficulty = rec.difficulty;
+    $('recDateText').innerText = rec.start.toLocaleString('es-ES', { weekday:'long', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+    let reason = `Tiempo límite de inicio: ${Math.round(rec.limitUsed/60)} horas.\nDuración: ${rec.duration} min (${formatMinutes(rec.duration)}).\nFin: ${rec.end.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'})}.`;
+    $('recReasonText').innerText = reason;
+    $('recAlert').style.display = rec.alert ? 'block' : 'none';
+    if (rec.alert) $('recAlert').innerText = rec.alert;
+    const w = OPTIMAL_WINDOWS[rec.difficulty] || OPTIMAL_WINDOWS.baja;
+    const box = $('recOptimalBox');
+    box.style.display = 'flex';
+    if (rec.usedOptimalWindow) {
+        box.querySelector('i').className = 'fas fa-brain';
+        box.querySelector('i').style.color = 'var(--info)';
+        $('recOptimalTitle').innerText = `Horario óptimo (${rec.difficulty}) — según la ciencia`;
+        $('recOptimalDesc').innerText = `${w.label}. ${w.desc}`;
+    } else {
+        box.querySelector('i').className = 'fas fa-exclamation-triangle';
+        box.querySelector('i').style.color = 'var(--warning)';
+        $('recOptimalTitle').innerText = `Ventana óptima no disponible (${rec.difficulty})`;
+        $('recOptimalDesc').innerText = `Lo ideal sería ${w.label}, pero tu agenda no dejó espacio. Se usó el sistema estándar.`;
+    }
+}
+window.recalculate = () => performCalculation();
+
+window.confirmSchedule = () => {
+    const id = $('taskId').value;
+    if (id) {
+        DB.tasks[id] = { ...DB.tasks[id], ...tempTaskData };
+    } else {
+        const newId = 'task_' + Date.now();
+        DB.tasks[newId] = tempTaskData;
+    }
+    saveDB();
+    closeModal('resultModal');
+    tempTaskData = null;
+    renderAll();
+    iniciarRelojNotificaciones();
+};
+
+window.editTask = (id) => {
+    const t = DB.tasks[id];
+    if (!t) return;
+    resetForm();
+    $('taskId').value = id;
+    $('taskTitle').value = t.title || '';
+    $('taskDesc').value = t.description || '';
+    populateSubjects();
+    $('taskSubject').value = t.subjectId || 'general';
+    $('taskDueDate').value = t.dueDate || '';
+    $('taskDueTime').value = t.dueTime || '23:59';
+    $('taskDifficulty').value = t.difficulty || 'media';
+    $('taskCognitive').value = t.cognitive || 'mecanica';
+    $('taskMode').value = t.mode || 'individual';
+    toggleGroupFields();
+    if (t.mode === 'grupo') $('taskBlock').value = t.block || 'no';
+    $('taskDependency').value = t.dependency || 'no';
+    $('taskNature').value = t.nature || 'lectura';
+    $('useMicrotasks').checked = !!t.useMicrotasks;
+    toggleMicrotasksForm();
+    if (t.useMicrotasks && t.microtasks) {
+        t.microtasks.forEach(m => addMicroForm(m.name, m.time));
+    } else {
+        $('taskTime').value = t.estimatedDuration || 60;
+        updateSingleTimeHint();
+    }
+    recalcMicroTotal();
+    $('modalTitle').innerText = "Editar Tarea";
+    openModal('taskModal');
+};
+
+window.deleteTask = (id) => {
+    if (confirm("¿Eliminar esta tarea?")) {
+        delete DB.tasks[id];
+        saveDB();
+        renderAll();
+    }
+};
+
+// ============================================================
+// MICROTAREAS: ver y completar
+// ============================================================
+window.viewMicrotasks = (id) => {
+    const t = DB.tasks[id];
+    if (!t) return;
+    $('viewMicroTitle').innerText = 'Microtareas: ' + t.title;
+    renderViewMicro(id);
+    openModal('viewMicroModal');
+};
+function renderViewMicro(id) {
+    const t = DB.tasks[id];
+    if (!t) return;
+    const total = t.microtasks.length;
+    const done = t.microtasks.filter(m => m.done).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    // Progreso por umbral: 0,20,40,60,80,100
+    const pctBucket = bucketProgress(pct);
+    $('viewMicroProgress').innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:0.85rem; color:var(--text-secondary);">
+            <span>${done} de ${total} microtareas completadas</span>
+            <span style="font-weight:700; color:var(--primary-dark);">${pct}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill ${'p'+pctBucket}" style="width:${pct}%"></div></div>`;
+    $('viewMicroList').innerHTML = t.microtasks.map((m, i) => `
+        <div class="view-micro-item ${m.done ? 'done' : ''}">
+            <div class="view-micro-check ${m.done ? 'done' : ''}" onclick="toggleMicroDone('${id}', ${i})">
+                ${m.done ? '<i class="fas fa-check" style="font-size:0.8rem;"></i>' : ''}
+            </div>
+            <div class="micro-name">${escapeHtml(m.name)}</div>
+            <div class="micro-time-tag">${formatMinutes(m.time || 0)}</div>
+        </div>`).join('');
+}
+window.toggleMicroDone = (id, idx) => {
+    const t = DB.tasks[id];
+    if (!t || !t.microtasks[idx]) return;
+    t.microtasks[idx].done = !t.microtasks[idx].done;
+    const total = t.microtasks.length;
+    const done = t.microtasks.filter(m => m.done).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    t.progress = bucketProgress(pct);
+    if (t.progress >= 100) t.completed = true;
+    else t.completed = false;
+    saveDB();
+    renderViewMicro(id);
+    renderAll();
+};
+
+// ============================================================
+// PROGRESO MANUAL (tarea única)
+// ============================================================
+window.setManualProgress = (id, val) => {
+    const t = DB.tasks[id];
+    if (!t) return;
+    t.progress = val;
+    t.completed = val >= 100;
+    saveDB();
+    renderAll();
+};
+
+// ============================================================
+// ORDENAMIENTO MULTINIVEL
+// Reglas (de mayor a menor prioridad):
+//   1. Bloqueo a compañeros = "sí" -> siempre primero (sin importar lo demás)
+//   2. Energía: con energía -> importantes/difíciles primero;
+//               sin energía -> importantes/difíciles al final
+//   3. Dependencia de terceros: "no" primero, "sí" al final
+//   4. Modalidad: individual primero, grupal después
+//   5. Vencimiento: más cercano primero
+//   6. Tiempo estimado: menor primero
+//   7. Progreso: menor avance primero
+//   8. Dificultad: alta primero, baja al final
+//   9. Carga cognitiva: máxima concentración primero
+//  10. Naturaleza: cálculo, lectura, diseño, práctica, escritura, memorización
+// ============================================================
+const NATURE_ORDER = { calculo: 1, lectura: 2, diseno: 3, practica: 4, escritura: 5, memorizacion: 6 };
+function bucketProgress(pct) {
+    if (pct >= 100) return 100;
+    if (pct >= 80) return 80;
+    if (pct >= 60) return 60;
+    if (pct >= 40) return 40;
+    if (pct >= 20) return 20;
+    return 0;
+}
+function progressLabel(p) {
+    if (p >= 100) return 'Completada';
+    if (p >= 80) return 'Avanzado 80%';
+    if (p >= 60) return 'Avanzado 60%';
+    if (p >= 40) return 'Avanzado 40%';
+    if (p >= 20) return 'Avanzado 20%';
+    return 'No iniciado';
+}
+function rankDifficulty(d) { return d === 'alta' ? 1 : (d === 'media' ? 2 : 3); }
+function rankCognitive(c) { return c === 'alta' ? 1 : 2; } // alta concentración primero
+function rankMode(m) { return m === 'individual' ? 1 : 2; }
+function rankDependency(d) { return d === 'no' ? 1 : 2; } // no primero
+function rankBlock(b) { return b === 'si' ? 0 : 1; } // sí primero
+
+function isImportantOrHard(t) {
+    // Tareas "importantes" = alta dificultad, alta concentración, o bloquea al equipo.
+    // Con energía: van primero. Sin energía: van al final.
+    // Nota: el bloqueo a compañeros ya se resolvió en la regla 1, así que aquí
+    // no lo reconsideramos (evita doble penalización en modo sin energía).
+    return t.difficulty === 'alta' || t.cognitive === 'alta';
+}
+function dueDateOf(t) { return new Date(t.dueDate + 'T' + (t.dueTime || '23:59')); }
+
+function sortedTasks() {
+    const arr = Object.entries(DB.tasks).filter(([id, t]) => !t.completed);
+    const energyVal = energyState.value;
+    arr.sort((a, b) => {
+        const [idA, t] = a, [idB, u] = b;
+        // 1. Bloqueo a compañeros (sí primero, sin importar nada)
+        const rb = rankBlock(t.block) - rankBlock(u.block);
+        if (rb) return rb;
+        // 2. Energía:
+        //    - con energía (si): importantes/difíciles PRIMERO
+        //    - sin energía (no): importantes/difíciles AL FINAL
+        if (energyVal === 'si' || energyVal === 'no') {
+            const impA = isImportantOrHard(t) ? 1 : 0;
+            const impB = isImportantOrHard(u) ? 1 : 0;
+            if (impA !== impB) {
+                if (energyVal === 'si') return impB - impA; // importantes primero (impA=1 gana)
+                else return impA - impB;                    // importantes al final
             }
-        };
-
-        // --- 5. GESTIÓN DE HORARIOS (CLASES/TRABAJO) EN FIREBASE ---
-        function setupDaySelector(containerId, inputContainerId, dataKey) {
-            const container = $(containerId);
-            if(!container) return;
-            container.querySelectorAll('.day-circle').forEach(btn => {
-                const day = btn.dataset.day;
-                if(DB[dataKey] && DB[dataKey][day]) btn.classList.add('selected');
-                btn.onclick = () => { btn.classList.toggle('selected'); renderTimeInputs(container, inputContainerId, dataKey); };
-            });
-            renderTimeInputs(container, inputContainerId, dataKey);
         }
-        function renderTimeInputs(container, inputContainerId, dataKey) {
-            const inputsDiv = $(inputContainerId);
-            const names = {L:'Lunes', M:'Martes', X:'Miércoles', J:'Jueves', V:'Viernes', S:'Sábado', D:'Domingo'};
-            const selectedDays = Array.from(container.querySelectorAll('.day-circle.selected')).map(b => b.dataset.day);
-            inputsDiv.innerHTML = selectedDays.map(d => `
-                <div style="margin-top:15px; padding:15px; background:var(--bg-primary); border-radius:10px; border: 1px solid var(--border-color);">
-                    <label style="font-weight:600; margin-bottom:8px; display:block;">${names[d]}</label>
-                    <div style="display:flex; gap:10px;">
-                        <div style="flex:1"><input type="time" id="${dataKey}_${d}S" value="${DB[dataKey]?.[d]?.start || '08:00'}"></div>
-                        <div style="flex:1"><input type="time" id="${dataKey}_${d}E" value="${DB[dataKey]?.[d]?.end || '14:00'}"></div>
-                    </div>
+        // 3. Dependencia
+        const rd = rankDependency(t.dependency) - rankDependency(u.dependency);
+        if (rd) return rd;
+        // 4. Modalidad
+        const rm = rankMode(t.mode) - rankMode(u.mode);
+        if (rm) return rm;
+        // 5. Vencimiento
+        const dv = dueDateOf(t) - dueDateOf(u);
+        if (dv) return dv;
+        // 6. Tiempo estimado
+        const dt = (t.estimatedDuration || 0) - (u.estimatedDuration || 0);
+        if (dt) return dt;
+        // 7. Progreso (menor primero)
+        const dp = (t.progress || 0) - (u.progress || 0);
+        if (dp) return dp;
+        // 8. Dificultad
+        const dd = rankDifficulty(t.difficulty) - rankDifficulty(u.difficulty);
+        if (dd) return dd;
+        // 9. Carga cognitiva
+        const dc = rankCognitive(t.cognitive) - rankCognitive(u.cognitive);
+        if (dc) return dc;
+        // 10. Naturaleza
+        const dn = (NATURE_ORDER[t.nature] || 99) - (NATURE_ORDER[u.nature] || 99);
+        return dn;
+    });
+    return arr;
+}
+
+// ============================================================
+// RENDER DE LA TABLA
+// ============================================================
+function dueInfo(t) {
+    const now = new Date();
+    const due = dueDateOf(t);
+    const diffMs = due - now;
+    const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    let cls, label;
+    if (diffDays < 0) { cls = 'due-danger'; label = `Vencida hace ${Math.abs(diffDays)}d`; }
+    else if (diffDays === 0) { cls = 'due-danger'; label = 'Vence hoy'; }
+    else if (diffDays <= 2) { cls = 'due-urgent'; label = `${diffDays}d para vencer`; }
+    else if (diffDays <= 7) { cls = 'due-soon'; label = `${diffDays}d para vencer`; }
+    else { cls = 'due-ok'; label = `${diffDays}d para vencer`; }
+    const dateStr = due.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+    return { cls, label, dateStr, diffDays };
+}
+
+function formatMinutes(m) {
+    if (!m) return '0 min';
+    const h = Math.floor(m / 60), min = m % 60;
+    if (h > 0 && min > 0) return `${h} h ${min} min`;
+    if (h > 0) return `${h} h`;
+    return `${min} min`;
+}
+
+function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function renderTable() {
+    const list = sortedTasks();
+    $('emptyState').style.display = list.length === 0 ? 'block' : 'none';
+    $('taskTable').style.display = list.length === 0 ? 'none' : 'table';
+
+    $('taskTbody').innerHTML = list.map(([id, t]) => {
+        const subj = DB.subjects[t.subjectId] || { name: 'General', color: '#9a9a9a' };
+        const d = dueInfo(t);
+        const p = t.progress || 0;
+        const pLabel = progressLabel(p);
+
+        // Tiempo estimado
+        let timeCell;
+        if (t.useMicrotasks && t.microtasks && t.microtasks.length) {
+            const totalMin = t.microtasks.reduce((a, m) => a + (m.time || 0), 0);
+            timeCell = `<div class="time-cell">${formatMinutes(totalMin)}<span class="time-sub">suma de ${t.microtasks.length} microtareas</span></div>`;
+        } else {
+            timeCell = `<div class="time-cell">${formatMinutes(t.estimatedDuration || 0)}</div>`;
+        }
+
+        // Microtareas cell
+        let microCell;
+        if (t.useMicrotasks && t.microtasks && t.microtasks.length) {
+            const done = t.microtasks.filter(m => m.done).length;
+            microCell = `<button class="micro-btn" onclick="viewMicrotasks('${id}')"><i class="fas fa-list-ul"></i> Ver <span class="micro-count">${done}/${t.microtasks.length}</span></button>`;
+        } else {
+            microCell = `<span class="cell-sub">—</span>`;
+        }
+
+        // Progreso cell
+        let progCell;
+        if (t.useMicrotasks && t.microtasks && t.microtasks.length) {
+            // Automático por microtareas
+            progCell = `<div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill p${p}" style="width:${p}%"></div></div>
+                <div class="progress-label">${pLabel} (${p}%)</div>
+            </div>`;
+        } else {
+            // Manual
+            const buckets = [0, 20, 40, 60, 80, 100];
+            progCell = `<div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill p${p}" style="width:${p}%"></div></div>
+                <div class="progress-label">${pLabel}</div>
+                <div class="progress-manual">
+                    ${buckets.map(b => `<span class="progress-pip ${p===b?'active':''}" onclick="setManualProgress('${id}', ${b})">${b===0?'0':b+'%'}</span>`).join('')}
                 </div>
-            `).join('');
-        }
-        window.toggleWorkInputs = (val) => { $('workScheduleInputs').style.display = val === 'si' ? 'block' : 'none'; if(val === 'si') setupDaySelector('workDaysSelector', 'workTimeInputs', 'workSchedule'); };
-        function loadScheduleUI() { setupDaySelector('classDaysSelector', 'classTimeInputs', 'classSchedule'); if(DB.settings.works === 'si') { $('worksToggle').value = 'si'; $('workScheduleInputs').style.display = 'block'; setupDaySelector('workDaysSelector', 'workTimeInputs', 'workSchedule'); } }
-        window.saveAllSchedules = () => {
-            update(ref(db, `users/${uid}`), { works: $('worksToggle').value });
-            const classData = {};
-            document.querySelectorAll('#classDaysSelector .day-circle.selected').forEach(btn => {
-                const d = btn.dataset.day;
-                classData[d] = { start: $(`classSchedule_${d}S`).value, end: $(`classSchedule_${d}E`).value };
-            });
-            set(ref(db, `classSchedule/${uid}`), classData);
-            const workData = {};
-            if($('worksToggle').value === 'si') {
-                document.querySelectorAll('#workDaysSelector .day-circle.selected').forEach(btn => {
-                    const d = btn.dataset.day;
-                    workData[d] = { start: $(`workSchedule_${d}S`).value, end: $(`workSchedule_${d}E`).value };
-                });
-            }
-            set(ref(db, `workSchedule/${uid}`), workData);
-            alert("Configuración guardada.");
-        };
-
-        // --- 6. LÓGICA DE TAREAS Y PASOS ---
-        window.addStep = (val='') => {
-            const div = document.createElement('div');
-            div.className = 'step-row';
-            div.style.cssText = "display:flex; gap:10px; margin-bottom:10px; align-items:center;";
-            div.innerHTML = `<input type="text" value="${val}" placeholder="Describe un paso..." style="flex:1"><button type="button" class="btn btn-sm btn-secondary" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`;
-            $('stepsContainer').appendChild(div);
-        };
-
-        // --- 6.1. CAMPO DINÁMICO: PÁGINAS PARA LECTURA ---
-        // Ritmo de lectura del usuario: ~1 minuto 7 segundos (67 s) por página.
-        const SECONDS_PER_PAGE = 67;
-
-        // Muestra el campo de páginas solo cuando el tipo es 'Lectura'.
-        window.togglePagesField = () => {
-            const isReading = $('taskType').value === 'Lectura';
-            $('pagesGroup').style.display = isReading ? 'block' : 'none';
-            updatePagesHint();
-        };
-
-        // Calcula y muestra en vivo cuánto tomará la lectura según las páginas ingresadas.
-        window.updatePagesHint = () => {
-            const hint = $('pagesHint');
-            const pages = parseInt($('taskPages').value, 10);
-            if (!pages || pages <= 0 || isNaN(pages)) { hint.innerText = ''; return; }
-            const totalSecs = pages * SECONDS_PER_PAGE;
-            const mins = Math.round(totalSecs / 60);
-            const hrs = Math.floor(mins / 60);
-            const remMin = mins % 60;
-            const txt = hrs > 0 ? `${hrs} h ${remMin} min` : `${mins} min`;
-            hint.innerText = `≈ ${txt} de lectura`;
-        };
-
-        // --- 7. MOTOR DE RECOMENDACIÓN (CORE) ---
-
-        // NUEVO: Ventanas horarias óptimas según la ciencia cognitiva.
-        // - Dificultad alta: mejor foco analítico entre 9:00 y 12:00 (pico de alerta).
-        // - Dificultad media: tarde, 14:00 a 16:00 (recuperación post-almuerzo).
-        // - Dificultad baja: cualquier horario hábil (no bloquea por ventana).
-        // Las horas están en formato 24h y son comparadas en minutos locales.
-        const OPTIMAL_WINDOWS = {
-            alta:  { start: 9 * 60,  end: 12 * 60, label: '9:00 AM – 12:00 PM', desc: 'Mejor foco analítico de la mañana (pico de alerta cognitiva).' },
-            media: { start: 14 * 60, end: 16 * 60, label: '2:00 PM – 4:00 PM',  desc: 'Recuperación productiva de la tarde tras el almuerzo.' },
-            baja:  { start: 0,        end: 24 * 60, label: 'Cualquier horario',   desc: 'Tarea sencilla: no requiere ventana específica.' }
-        };
-
-        // Devuelve true si el slot [start, end] cae COMPLETO dentro de la ventana
-        // óptima definida para la dificultad de la tarea. Para 'baja' siempre true.
-        function isInOptimalWindow(start, end, difficulty) {
-            const w = OPTIMAL_WINDOWS[difficulty] || OPTIMAL_WINDOWS.baja;
-            const startMins = start.getHours() * 60 + start.getMinutes();
-            const endMins   = end.getHours()   * 60 + end.getMinutes();
-            return startMins >= w.start && endMins <= w.end;
+            </div>`;
         }
 
-        function calculateEstimatedDuration(task) {
-            // CASO ESPECIAL: Lectura con número de páginas.
-            // Se estima a ~67 s por página (1 min 7 s), multiplicado por la dificultad.
-            if (task.type === 'Lectura' && task.pages && task.pages > 0) {
-                const totalSecs = task.pages * SECONDS_PER_PAGE;
-                let mins = totalSecs / 60;
-                if (task.difficulty === 'media') mins *= 1.3;
-                if (task.difficulty === 'alta') mins *= 1.6;
-                return Math.max(1, Math.round(mins));
-            }
-
-            const stepsCount = task.steps ? task.steps.length : 0;
-            let baseMinutes = 60;
-            let minPerStep = 15, maxPerStep = 45;
-            const typeConfig = {
-                'Tarea': { min: 15, max: 80 }, 'Proyecto': { min: 25, max: 160 }, 'Ensayo': { min: 30, max: 180 },
-                'Presentación': { min: 30, max: 120 }, 'Laboratorio': { min: 25, max: 60 }, 'Lectura': { min: 30, max: 90 },
-                'Investigación': { min: 30, max: 120 }, 'Estudio': { min: 20, max: 45 }, 'Ejercicios': { min: 10, max: 40 },
-                'Hacer video': { min: 60, max: 180 }, 'Apuntes': { min: 30, max: 80 }, 'Preparación exposicion': { min: 30, max: 90 },
-                'Curso': { min: 60, max: 180 }
-            };
-            if (typeConfig[task.type]) { minPerStep = typeConfig[task.type].min; maxPerStep = typeConfig[task.type].max; }
-            if (stepsCount > 0) {
-                baseMinutes = 0;
-                for(let i=0; i<stepsCount; i++) baseMinutes += minPerStep + Math.random() * (maxPerStep - minPerStep);
-            } else baseMinutes = minPerStep * 2 + Math.random() * (maxPerStep - minPerStep);
-            if (task.difficulty === 'media') baseMinutes *= 1.3;
-            if (task.difficulty === 'alta') baseMinutes *= 1.6;
-            return Math.round(baseMinutes);
+        // Dificultad
+        const difClass = t.difficulty === 'alta' ? 'badge-dif-alta' : (t.difficulty === 'media' ? 'badge-dif-media' : 'badge-dif-baja');
+        // Carga cognitiva
+        const cogClass = t.cognitive === 'alta' ? 'badge-cog-alta' : 'badge-cog-mec';
+        const cogLabel = t.cognitive === 'alta' ? 'Máx. concentración' : 'Mecánica';
+        // Modalidad
+        const modClass = t.mode === 'individual' ? 'badge-mod-ind' : 'badge-mod-grp';
+        const modLabel = t.mode === 'individual' ? 'Individual' : 'Grupal';
+        // Bloqueo (solo si grupal)
+        let blockSub = '';
+        if (t.mode === 'grupo') {
+            blockSub = t.block === 'si'
+                ? `<div class="lock-hint"><i class="fas fa-lock"></i> Bloquea al equipo</div>`
+                : `<div class="cell-sub"><i class="fas fa-lock-open"></i> No bloquea</div>`;
+        }
+        // Dependencia
+        const depClass = t.dependency === 'no' ? 'badge-no' : 'badge-si';
+        const depLabel = t.dependency === 'no' ? 'No depende' : 'Depende de otros';
+        // Naturaleza
+        const natLabels = { calculo: 'Cálculo numérico', lectura: 'Lectura', diseno: 'Diseño visual', practica: 'Práctica', escritura: 'Escritura', memorizacion: 'Memorización' };
+        // Horario
+        let schedCell;
+        if (t.recommendedStart) {
+            const sd = new Date(t.recommendedStart);
+            const se = new Date(t.recommendedEnd);
+            const optBadge = t.usedOptimalWindow
+                ? `<span class="badge-optimal"><i class="fas fa-brain"></i> Óptima</span>`
+                : (t.optimalDifficulty && t.optimalDifficulty !== 'baja'
+                    ? `<span class="badge-optimal fallback"><i class="fas fa-exclamation-triangle"></i> Estándar</span>`
+                    : `<span class="badge badge-dif-baja">Libre</span>`);
+            schedCell = `<div class="sched-cell">
+                <div class="sched-day">${sd.toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short' })}</div>
+                <div class="sched-time"><i class="far fa-clock"></i> ${sd.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'})} – ${se.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'})}</div>
+                ${optBadge}
+            </div>`;
+        } else {
+            schedCell = `<span class="cell-sub">Sin asignar</span>`;
         }
 
-        function isTimeSlotValid(start, end, ignoreSleep = false) {
-            const startMins = start.getHours() * 60 + start.getMinutes();
-            const endMins = end.getHours() * 60 + end.getMinutes();
-            const dayMap = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
-            const dayLetter = dayMap[start.getDay()];
-            
-            // 1. Regla de Sueño (22:00 a 7:00) - Solo se ignora si es urgente y se lo permitimos
-            if (!ignoreSleep) {
-                // No puede iniciar ni finalizar en este rango
-                if (startMins >= 22*60 || startMins < 8*60 || endMins >= 22*60 || endMins < 8*60) return false;
-            }
-            
-            // 2. Clases (Sumando 1 hora de transporte antes y después)
-            if (DB.classSchedule && DB.classSchedule[dayLetter]) {
-                const sch = DB.classSchedule[dayLetter];
-                const classStart = new Date(start); classStart.setHours(parseInt(sch.start.split(':')[0]), parseInt(sch.start.split(':')[1]), 0, 0);
-                const classEnd = new Date(start); classEnd.setHours(parseInt(sch.end.split(':')[0]), parseInt(sch.end.split(':')[1]), 0, 0);
-                
-                const transIda = new Date(classStart.getTime() - 60 * 60000);
-                const transVuelta = new Date(classEnd.getTime() + 60 * 60000);
-                
-                if (start < transVuelta && end > transIda) return false;
-            }
-            
-            // 3. Trabajo (Sumando 1 hora de transporte antes y después)
-            if (DB.settings.works === 'si' && DB.workSchedule && DB.workSchedule[dayLetter]) {
-                const wrk = DB.workSchedule[dayLetter];
-                const workStart = new Date(start); workStart.setHours(parseInt(wrk.start.split(':')[0]), parseInt(wrk.start.split(':')[1]), 0, 0);
-                const workEnd = new Date(start); workEnd.setHours(parseInt(wrk.end.split(':')[0]), parseInt(wrk.end.split(':')[1]), 0, 0);
-                
-                const transIda = new Date(workStart.getTime() - 60 * 60000);
-                const transVuelta = new Date(workEnd.getTime() + 60 * 60000);
-                
-                if (start < transVuelta && end > transIda) return false;
-            }
-            
-            // 4. Otras Tareas ya recomendadas
-            const startTS = start.getTime();
-            const endTS = end.getTime();
-            for (let id in DB.tasks) {
-                const t = DB.tasks[id];
-                if (t.recommendedStart && t.recommendedEnd) {
-                    const tStart = new Date(t.recommendedStart).getTime();
-                    const tEnd = new Date(t.recommendedEnd).getTime();
-                    if (startTS < tEnd && endTS > tStart) return false;
-                }
-            }
+        return `<tr>
+            <td class="task-title-cell">${escapeHtml(t.title)}</td>
+            <td class="task-desc-cell"><div class="desc-text">${escapeHtml(t.description || '—')}</div></td>
+            <td style="color:${subj.color}; font-weight:600;">${escapeHtml(subj.name)}</td>
+            <td><div class="due-badge ${d.cls}"><span>${d.label}</span><span class="due-date">${d.dateStr}</span></div></td>
+            <td>${timeCell}</td>
+            <td>${microCell}</td>
+            <td>${progCell}</td>
+            <td><span class="badge ${difClass}">${t.difficulty}</span></td>
+            <td><span class="badge ${cogClass}">${cogLabel}</span></td>
+            <td><div class="cell-block"><span class="badge ${modClass}">${modLabel}</span>${blockSub}</div></td>
+            <td><span class="badge ${depClass}">${depLabel}</span></td>
+            <td><span class="badge badge-nat">${natLabels[t.nature] || t.nature}</span></td>
+            <td>${schedCell}</td>
+            <td><div class="actions-cell">
+                <button class="btn btn-sm btn-icon btn-secondary" onclick="editTask('${id}')" title="Editar"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-sm btn-icon btn-danger" onclick="deleteTask('${id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+            </div></td>
+        </tr>`;
+    }).join('');
+}
 
-            // 5. NUEVO: Exámenes de ese día (la tarea no puede pisar el examen).
-            // FIX zona horaria: fecha construida en hora LOCAL (no toISOString),
-            // para no heredar el bug de desfase de un día que tuvimos antes.
-            const slotDateStr = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+// ============================================================
+// STATS
+// ============================================================
+function updateStats() {
+    let overdue = 0, pending = 0, completed = 0, total = 0;
+    const now = new Date();
+    Object.values(DB.tasks).forEach(t => {
+        if (t.completed) { completed++; return; }
+        total++;
+        const d = dueInfo(t);
+        if (d.diffDays <= 0) overdue++;
+        else if (d.diffDays <= 3) pending++;
+    });
+    $('statOverdue').innerText = overdue;
+    $('statPending').innerText = pending;
+    $('statCompleted').innerText = completed;
+    $('statTotal').innerText = total;
+}
 
-            if (DB.exams) {
-                for (let examId in DB.exams) {
-                    const e = DB.exams[examId];
-                    if (!e || e.completed) continue;
-                    if (e.date !== slotDateStr || !e.time) continue;
+// ============================================================
+// ESTADO DE ÁNIMO / ENERGÍA
+// ============================================================
+const ENERGY_INTERVAL_MS = 2 * 60 * 60 * 1000; // 2 horas
+function shouldAskEnergy() {
+    if (!energyState.askedAt) return true;
+    return Date.now() - energyState.askedAt >= ENERGY_INTERVAL_MS;
+}
+window.askEnergy = () => {
+    const now = new Date();
+    $('energyDate').innerText = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('energyTime').innerText = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    openModal('energyModal');
+};
+window.setEnergy = (val) => {
+    if (val === 'mas-tarde') { closeModal('energyModal'); return; }
+    energyState.value = val;
+    energyState.askedAt = Date.now();
+    saveEnergy();
+    closeModal('energyModal');
+    renderMoodBanner();
+    renderAll();
+};
+function renderMoodBanner() {
+    const now = new Date();
+    const greeting = `Hola — hoy es ${now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}, ${now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.`;
+    $('moodGreeting').innerText = greeting;
+    const banner = $('moodBanner');
+    banner.classList.remove('energia-si', 'energia-no', 'energia-pendiente');
+    const icon = banner.querySelector('.mood-icon i');
+    if (energyState.value === 'si') {
+        banner.classList.add('energia-si');
+        $('moodSub').innerText = 'Tienes energía: las tareas importantes y de alta prioridad van primero.';
+        icon.className = 'fas fa-bolt';
+    } else if (energyState.value === 'no') {
+        banner.classList.add('energia-no');
+        $('moodSub').innerText = 'Estás cansado/a: las tareas importantes/difíciles pasan al final. Volveré a preguntarte en 2 horas.';
+        icon.className = 'fas fa-battery-quarter';
+    } else {
+        banner.classList.add('energia-pendiente');
+        $('moodSub').innerText = 'Aún no me has dicho cómo estás. ¿Tienes energía? Esto cambia el orden de tus tareas.';
+        icon.className = 'fas fa-hand-sparkles';
+    }
+}
 
-                    const examStart = new Date(e.date + 'T' + e.time); // hora local
-                    const examEnd = new Date(examStart.getTime() + (e.duration || 120) * 60000);
-                    // Margen de 30 min antes del examen para llegar con calma.
-                    // Si no lo quieres, cambia "- 30 * 60000" por "- 0":
-                    const examStartWithMargin = new Date(examStart.getTime() - 30 * 60000);
+// Verificación periódica: si pasaron 2h desde la última respuesta, volver a preguntar
+function checkEnergyTimer() {
+    if (shouldAskEnergy() && energyState.askedAt > 0) {
+        // Re-preguntar automáticamente
+        askEnergy();
+    }
+}
 
-                    // ¿Se solapan el slot de la tarea y el examen?
-                    if (startTS < examEnd.getTime() && endTS > examStartWithMargin.getTime()) return false;
-                }
-            }
-
-            // 6. NUEVO: Bloques de estudio generados para los exámenes
-            if (DB.studyBlocks) {
-                for (let blockId in DB.studyBlocks) {
-                    const b = DB.studyBlocks[blockId];
-                    if (!b || b.date !== slotDateStr || !b.startHour || !b.endHour) continue;
-
-                    // Si el examen padre ya está completado, su bloque se ignora
-                    const parent = DB.exams && DB.exams[b.examId];
-                    if (parent && parent.completed) continue;
-
-                    const bStart = new Date(b.date + 'T' + b.startHour).getTime();
-                    const bEnd = new Date(b.date + 'T' + b.endHour).getTime();
-
-                    // ¿Se solapan el slot de la tarea y el bloque de estudio?
-                    if (startTS < bEnd && endTS > bStart) return false;
-                }
-            }
-
-            return true;
-        }
-        
-        function generateRecommendation(task) {
-            const now = new Date();
-            const due = new Date(task.dueDate + 'T' + task.dueTime);
-            const duration = task.estimatedDuration;
-            const pFactor = task.priority === 'alta' ? 0.6 : (task.priority === 'media' ? 0.7 : 0.9);
-            const dFactor = task.difficulty === 'alta' ? 0.6 : (task.difficulty === 'media' ? 0.7 : 0.9);
-            let gFactor = 1;
-            if (task.gradeValue !== 'unknown' && task.gradeValue > 0) {
-                gFactor = 1 - (task.gradeValue / 100);
-                if(gFactor < 0.1) gFactor = 0.1;
-            }
-            const totalMinsRemaining = (due - now) / (1000 * 60);
-            let limitOffset = totalMinsRemaining * pFactor * dFactor * gFactor;
-            const limitDate = new Date(now.getTime() + limitOffset * 60000);
-
-            let foundSlot = null;
-            let isEmergencyOverride = false;
-            let usedOptimalWindow = false;  // NUEVO: marca si el slot respeta la ventana óptima
-
-            // FUNCIÓN INTERNA PARA BUSCAR HUECOS (Recibe si puede o no ignorar el sueño)
-            // NUEVO: parámetro optWin. Si viene definido, exige que el slot caiga dentro
-            // de esa ventana óptima (en minutos locales). Si es null, no filtra por ventana.
-            const searchSlots = (allowSleep, optWin) => {
-                let attempts = 0;
-                // Intento aleatorio
-                while(attempts < 100) {
-                    const window = limitDate.getTime() - now.getTime();
-                    if (window <= 0) return null;
-                    const randomOffset = Math.random() * window;
-                    const proposedStart = new Date(now.getTime() + randomOffset);
-                    const proposedEnd = new Date(proposedStart.getTime() + duration * 60000);
-                    proposedStart.setSeconds(0, 0); proposedEnd.setSeconds(0, 0);
-                    if (optWin && !isInOptimalWindow(proposedStart, proposedEnd, task.difficulty)) { attempts++; continue; }
-                    // <-- AQUÍ SE LE MANDA EL allowSleep A isTimeSlotValid
-                    if (proposedEnd < due && isTimeSlotValid(proposedStart, proposedEnd, allowSleep)) {
-                        return { start: proposedStart, end: proposedEnd }; 
-                    }
-                    attempts++;
-                }
-                // Barrido lineal si falla lo aleatorio
-                let currentScan = new Date(now.getTime() + 15 * 60000);
-                while(currentScan < limitDate) {
-                    const proposedEnd = new Date(currentScan.getTime() + duration * 60000);
-                    if (optWin && !isInOptimalWindow(currentScan, proposedEnd, task.difficulty)) {
-                        currentScan.setMinutes(currentScan.getMinutes() + 15);
-                        continue;
-                    }
-                    // <-- AQUÍ TAMBIÉN
-                    if (proposedEnd < due && isTimeSlotValid(currentScan, proposedEnd, allowSleep)) {
-                        return { start: new Date(currentScan), end: proposedEnd }; 
-                    }
-                    currentScan.setMinutes(currentScan.getMinutes() + 30);
-                }
-                return null;
-            };
-
-            // FASE 0 (NUEVA): Buscar primero dentro de la ventana óptima de la dificultad.
-            // Para 'baja' optWin es null (no filtra), así que equivale a la búsqueda normal
-            // y siempre usará la ventana óptima. Para 'alta' y 'media' sí restringe.
-            const difficultyKey = task.difficulty || 'media';
-            const requireWindow = difficultyKey !== 'baja';
-            foundSlot = searchSlots(false, requireWindow ? difficultyKey : null);
-            if (foundSlot) usedOptimalWindow = true;
-
-            // FASE 1 (ANTIGUA, ahora FALLBACK): Búsqueda normal sin filtrar por ventana óptima.
-            // Solo se ejecuta si la FASE 0 no encontró nada -> se conserva el sistema anterior.
-            if (!foundSlot) {
-                foundSlot = searchSlots(false, null);
-            }
-
-            // FASE 2: Si es URGENTE y no encontró nada, intenta ignorar la regla de sueño
-            if (!foundSlot) {
-                const hoursLeft = (due - now) / (1000 * 60 * 60);
-                // Si quedan menos de 24 horas para entregar o la prioridad es alta
-                if (hoursLeft <= 24 || task.priority === 'alta') {
-                    foundSlot = searchSlots(true, null); // true = ignorar sueño
-                    if (foundSlot) isEmergencyOverride = true;
-                }
-            }
-
-            // RESULTADOS
-            if (foundSlot) {
-                let alert = null;
-                if (isEmergencyOverride) {
-                    alert = "⚠️ Modo Emergencia: Se asignó en horario de sueño (22:00-08:00) porque la tarea es urgente y no hay otros cupos.";
-                }
-                return { start: foundSlot.start, end: foundSlot.end, duration: duration, limitUsed: limitOffset, alert: alert, usedOptimalWindow: usedOptimalWindow, difficulty: difficultyKey };
-            } else {
-                return { start: limitDate, end: new Date(limitDate.getTime() + duration * 60000), duration: duration, limitUsed: limitOffset, alert: "¡Urgente! No se encontraron huecos óptimos.", usedOptimalWindow: false, difficulty: difficultyKey };
-            }
-        }
-
-        window.processTask = () => {
-            const id = $('taskId').value;
-            const title = $('taskTitle').value;
-            if(!title) return alert("Ingresa un título.");
-            const steps = [];
-            document.querySelectorAll('#stepsContainer input').forEach(i => { if(i.value) steps.push(i.value); });
-            const taskObj = {
-                title: title, subjectId: $('taskSubject').value, type: $('taskType').value, dueDate: $('taskDueDate').value,
-                dueTime: $('taskDueTime').value, mode: $('taskMode').value, priority: $('taskPriority').value,
-                difficulty: $('taskDifficulty').value, gradeValue: $('taskGradeUnk').checked ? 'unknown' : Number($('taskGrade').value || 0),
-                instructions: $('taskDesc').value, steps: steps, completed: false, createdAt: Date.now()
-            };
-            // NUEVO: si es Lectura y se ingresaron páginas, las guardamos para que el
-            // motor estime la duración por 1 min 7 s/página en lugar del rango fijo.
-            if (taskObj.type === 'Lectura') {
-                const p = parseInt($('taskPages').value, 10);
-                if (p > 0) taskObj.pages = p;
-            }
-            taskObj.estimatedDuration = calculateEstimatedDuration(taskObj);
-            tempTaskData = taskObj;
-
-            if(taskObj.mode === 'grupo') {
-                $('recViewInd').style.display = 'none'; $('recViewGroup').style.display = 'block'; $('btnRecalc').style.display = 'none';
-                const now = new Date(Date.now() + 3600000);
-                $('manualStartDate').value = now.toISOString().split('T')[0];
-                $('manualStartTime').value = now.toTimeString().substring(0,5);
-            } else {
-                $('recViewInd').style.display = 'block'; $('recViewGroup').style.display = 'none'; $('btnRecalc').style.display = 'inline-flex';
-                performCalculation();
-            }
-            closeModal('taskModal');
-            openModal('resultModal');
-        };
-
-        function performCalculation() {
-            const rec = generateRecommendation(tempTaskData);
-            tempTaskData.recommendedStart = rec.start.toISOString();
-            tempTaskData.recommendedEnd = rec.end.toISOString();
-            tempTaskData.duration = rec.duration;
-            // NUEVO: guardamos si la recomendación respeta la ventana óptima,
-            // para poder mostrar el badge en las vistas de agenda y tabla.
-            tempTaskData.usedOptimalWindow = !!rec.usedOptimalWindow;
-            tempTaskData.optimalDifficulty = rec.difficulty;
-            $('recDateText').innerText = rec.start.toLocaleString('es-ES', { weekday:'long', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
-            let reason = `Tiempo límite: ${Math.round(rec.limitUsed/60)} horas.\nDuración: ${rec.duration} mins.\nFin: ${rec.end.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'})}.`;
-            $('recReasonText').innerText = reason;
-            $('recAlert').style.display = rec.alert ? 'block' : 'none';
-            if(rec.alert) $('recAlert').innerText = rec.alert;
-
-            // NUEVO: tarjeta de ventana óptima según la ciencia
-            const w = OPTIMAL_WINDOWS[rec.difficulty] || OPTIMAL_WINDOWS.baja;
-            const box = $('recOptimalBox');
-            if (rec.usedOptimalWindow) {
-                box.style.display = 'flex';
-                box.querySelector('i').className = 'fas fa-brain';
-                box.querySelector('i').style.color = 'var(--info)';
-                $('recOptimalTitle').innerText = `Horario óptimo (${rec.difficulty}) — según la ciencia`;
-                $('recOptimalDesc').innerText = `${w.label}. ${w.desc}`;
-            } else {
-                // No se logró ubicar dentro de la ventana óptima: fallback al sistema anterior.
-                box.style.display = 'flex';
-                box.querySelector('i').className = 'fas fa-exclamation-triangle';
-                box.querySelector('i').style.color = 'var(--warning)';
-                $('recOptimalTitle').innerText = `Ventana óptima no disponible (${rec.difficulty})`;
-                $('recOptimalDesc').innerText = `Lo ideal sería ${w.label}, pero tu agenda no dejó espacio. Se usó el sistema estándar de Thynka.`;
-            }
-        }
-
-        window.recalculate = () => performCalculation();
-
-        window.confirmSave = async () => {
-            if(tempTaskData.mode === 'grupo') {
-                const manualStart = new Date($('manualStartDate').value + 'T' + $('manualStartTime').value);
-                tempTaskData.recommendedStart = manualStart.toISOString();
-                tempTaskData.recommendedEnd = new Date(manualStart.getTime() + tempTaskData.estimatedDuration * 60000).toISOString();
-            }
-            try {
-                const id = $('taskId').value;
-                if(id) await update(ref(db, `tasks/${uid}/${id}`), tempTaskData);
-                else await push(ref(db, `tasks/${uid}`), tempTaskData);
-                closeModal('resultModal');
-                
-                // Aquí se activan las notificaciones
-                programarNotificacionesPush(tempTaskData);
-                
-                resetForm();
-                tempTaskData = null;
-            } catch(e) { alert("Error: " + e.message); }
-        };
-
-        function resetForm() { $('taskForm').reset(); $('taskId').value = ''; $('stepsContainer').innerHTML = ''; $('modalTitle').innerText = "Nueva Tarea"; $('pagesGroup').style.display = 'none'; $('pagesHint').innerText = ''; }
-
-        // --- 8. ESTADISTICAS ---
-        function updateStats() {
-            let overdue = 0, pending = 0, completed = 0, total = 0;
-            const now = new Date();
-            Object.values(DB.tasks).forEach(t => {
-                total++;
-                if(t.completed) { completed++; return; }
-                const due = new Date(t.dueDate + 'T' + t.dueTime);
-                const recStart = t.recommendedStart ? new Date(t.recommendedStart) : null;
-                if(due < now) overdue++;
-                else if(recStart && isSameDay(recStart, now)) pending++;
-            });
-            $('statOverdue').innerText = overdue;
-            $('statPending').innerText = pending;
-            $('statCompleted').innerText = completed;
-            $('statTotal').innerText = total;
-        }
-        function isSameDay(d1, d2) { return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate(); }
-
-        // --- 9. VISTAS Y VISUALIZACIÓN ---
-        window.setView = type => {
-            document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
-            $('agendaContainer').style.display = type === 'agenda' ? 'block' : 'none';
-            $('tableContainer').style.display = type === 'table' ? 'block' : 'none';
-        };
-
-        window.renderView = () => {
-            let list = Object.entries(DB.tasks);
-            const sort = $('filterSort').value;
-            const subjF = $('filterSubject').value;
-            const timeF = $('filterTime').value;
-            const now = new Date();
-
-            if(sort === 'dueDate') list.sort((a,b) => new Date(a[1].dueDate) - new Date(b[1].dueDate));
-            else if(sort === 'recStart') list.sort((a,b) => new Date(a[1].recommendedStart) - new Date(b[1].recommendedStart));
-            else if(sort === 'priority') list.sort((a,b) => rankP(a[1].priority) - rankP(b[1].priority));
-
-            list = list.filter(([id, t]) => {
-                // MODIFICACIÓN: Ocultar tareas completadas
-                if(t.completed) return false;
-
-                // FIX UTC: antes era new Date(t.dueDate) (medianoche UTC = día
-                // anterior 7pm en Colombia) y desfasaba el filtro de tiempo.
-                const due = new Date(t.dueDate + 'T12:00:00');
-                const diffDays = Math.ceil((due - now) / (1000*60*60*24));
-                if(timeF === '3days' && diffDays > 3) return false;
-                if(timeF === 'week' && diffDays > 7) return false;
-                if(subjF !== 'all' && t.subjectId !== subjF) return false;
-                return true;
-            });
-
-            // Agenda Render (Corregido para mostrar fecha recomendada a la izquierda)
-            $('agendaContainer').innerHTML = list.length === 0 ? '<div class="empty-state"><i class="fas fa-inbox"></i><p>No hay tareas.</p></div>' :
-            list.map(([id, t]) => {
-                const subj = DB.subjects[t.subjectId] || {name:'General', color:'#888'};
-                const dueDate = new Date(t.dueDate + 'T' + t.dueTime);
-                const recDate = t.recommendedStart ? new Date(t.recommendedStart) : new Date();
-                const recEnd = t.recommendedEnd ? new Date(t.recommendedEnd) : null;
-                
-                const diffTime = dueDate - now;
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                const daysText = diffDays < 0 ? 'Vencida' : (diffDays === 0 ? 'Hoy' : `${diffDays} días`);
-                
-                const pClass = t.priority === 'alta' ? 'badge-p1' : (t.priority === 'media' ? 'badge-p2' : 'badge-p3');
-                const dClass = t.difficulty === 'alta' ? 'badge-d1' : (t.difficulty === 'media' ? 'badge-d2' : 'badge-d3');
-                
-                return `
-                <div class="agenda-card" style="border-left-color: ${subj.color};">
-                    <div class="agenda-main" onclick="togglePreview('${id}')">
-                        <div class="agenda-date-box">
-                            <div class="agenda-day-num">${recDate.getDate()}</div>
-                            <div class="agenda-month">${recDate.toLocaleString('es', {month:'short'})}</div>
-                            <div class="agenda-label">Inicio</div>
-                        </div>
-                        <div class="agenda-info">
-                            <div class="agenda-header">
-                                <div>
-                                    <div class="agenda-title">${t.title}</div>
-                                    <div class="agenda-subtitle">${subj.name}</div>
-                                </div>
-                                <span class="badge ${pClass}">${t.priority}</span>
-                            </div>
-                            
-                            <div class="agenda-details-grid">
-                                <div class="detail-item">
-                                    <span class="detail-label">Inicio</span>
-                                    <span class="detail-value"><i class="fas fa-play-circle"></i> ${recDate.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'})}</span>
-                                </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Fin</span>
-                                    <span class="detail-value"><i class="fas fa-flag-checkered"></i> ${recEnd ? recEnd.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}) : 'N/A'}</span>
-                                </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Vencimiento</span>
-                                    <span class="detail-value" style="color: ${diffDays <= 2 ? 'var(--danger)' : 'inherit'}"><i class="fas fa-hourglass-half"></i> ${daysText}</span>
-                                </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Dificultad</span>
-                                    <span class="badge ${dClass}">${t.difficulty || 'media'}</span>
-                                </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Ventana</span>
-                                    ${t.usedOptimalWindow
-                                        ? `<span class="badge-optimal"><i class="fas fa-brain"></i> Óptima</span>`
-                                        : (t.optimalDifficulty && t.optimalDifficulty !== 'baja'
-                                            ? `<span class="badge-optimal fallback"><i class="fas fa-exclamation-triangle"></i> Estándar</span>`
-                                            : `<span class="badge badge-p3">Libre</span>`)}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="agenda-actions" onclick="event.stopPropagation()">
-                            <button class="btn btn-icon btn-success" onclick="startPomo('${id}')"><i class="fas fa-play"></i></button>
-                            <button class="btn btn-icon btn-warning" onclick="editTask('${id}')"><i class="fas fa-edit"></i></button>
-                            <button class="btn btn-icon btn-danger" onclick="deleteTask('${id}')"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                    <div class="agenda-preview" id="preview-${id}">
-                        <div style="margin-bottom: 10px;">
-                            <p style="font-size: 0.9rem; color: var(--text-secondary);">${t.instructions || 'Sin instrucciones.'}</p>
-                        </div>
-                         <div style="text-align:right; margin-top:15px; padding-top:15px; border-top:1px solid var(--border-color);">
-                             <button class="btn btn-sm btn-secondary" onclick="completeTask('${id}')"><i class="fas fa-check"></i> Marcar Completada</button>
-                        </div>
-                    </div>
-                </div>`;
-            }).join('');
-
-            // Table Render
-            $('tableContainer').innerHTML = `<table class="data-table">
-                <thead><tr>
-                    <th>Tarea</th><th>Materia</th><th>Día Rec.</th><th>Inicio</th><th>Fin</th><th>Vencimiento</th><th>Prioridad</th><th>Ventana</th><th>Acciones</th>
-                </tr></thead>
-                <tbody>${
-                list.map(([id, t]) => {
-                    const subj = DB.subjects[t.subjectId] || {name:'General', color:'#888'};
-                    const dueDate = new Date(t.dueDate + 'T' + t.dueTime);
-                    const recDate = t.recommendedStart ? new Date(t.recommendedStart) : null;
-                    const recEnd = t.recommendedEnd ? new Date(t.recommendedEnd) : null;
-                    const diffDays = Math.ceil((dueDate - new Date()) / (1000 * 60 * 60 * 24));
-                    let windowCell;
-                    if (t.usedOptimalWindow) {
-                        windowCell = `<span class="badge-optimal"><i class="fas fa-brain"></i> Óptima</span>`;
-                    } else if (t.optimalDifficulty && t.optimalDifficulty !== 'baja') {
-                        windowCell = `<span class="badge-optimal fallback"><i class="fas fa-exclamation-triangle"></i> Estándar</span>`;
-                    } else {
-                        windowCell = `<span class="badge badge-p3">Libre</span>`;
-                    }
-                    return `<tr>
-                        <td><strong>${t.title}</strong></td>
-                        <td style="color:${subj.color}; font-weight:600;">${subj.name}</td>
-                        <td>${recDate ? recDate.toLocaleDateString('es', {weekday:'short', day:'2-digit'}) : '-'}</td>
-                        <td>${recDate ? recDate.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}) : '-'}</td>
-                        <td>${recEnd ? recEnd.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}) : '-'}</td>
-                        <td style="font-weight:700; color:${diffDays <=2 ? 'var(--danger)' : 'inherit'}">${diffDays < 0 ? 'Vencida' : diffDays}</td>
-                        <td><span class="badge badge-p${t.priority==='alta'?1:t.priority==='media'?2:3}">${t.priority}</span></td>
-                        <td>${windowCell}</td>
-                        <td>
-                            <button class="btn btn-sm btn-icon btn-success" onclick="startPomo('${id}')"><i class="fas fa-play"></i></button>
-                            <button class="btn btn-sm btn-icon btn-warning" onclick="editTask('${id}')"><i class="fas fa-edit"></i></button>
-                            <button class="btn btn-sm btn-icon btn-danger" onclick="deleteTask('${id}')"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>`;
-                }).join('')
-            }</tbody></table>`;
-        };
-
-        function rankP(p) { return p === 'alta' ? 1 : (p === 'media' ? 2 : 3); }
-
-        window.togglePreview = id => { const el = $(`preview-${id}`); if(el) el.classList.toggle('active'); };
-        window.deleteTask = async (id) => { if(confirm("¿Eliminar?")) await remove(ref(db, `tasks/${uid}/${id}`)); };
-        
-        window.editTask = (id) => {
-            const t = DB.tasks[id];
-            if(!t) return;
-            resetForm();
-            $('taskId').value = id;
-            $('taskTitle').value = t.title;
-            $('taskSubject').value = t.subjectId;
-            $('taskType').value = t.type;
-            // NUEVO: si es Lectura, mostrar el campo y rellenar las páginas guardadas.
-            togglePagesField();
-            $('taskPages').value = t.pages || '';
-            updatePagesHint();
-            $('taskDueDate').value = t.dueDate;
-            $('taskDueTime').value = t.dueTime;
-            $('taskMode').value = t.mode;
-            $('taskPriority').value = t.priority;
-            $('taskDifficulty').value = t.difficulty;
-            if(t.gradeValue === 'unknown') { $('taskGradeUnk').checked = true; $('taskGrade').value = ''; }
-            else { $('taskGrade').value = t.gradeValue; }
-            $('taskDesc').value = t.instructions || '';
-            if(t.steps) t.steps.forEach(s => addStep(s));
-            $('modalTitle').innerText = "Editar Tarea";
-            openModal('taskModal');
-        };
-
-        window.completeTask = async (id) => { await update(ref(db, `tasks/${uid}/${id}`), { completed: true }); };
-
-        // --- 10. POMODORO INTELIGENTE ---
-        window.startPomo = (id) => {
-            const t = DB.tasks[id];
-            if(!t || !t.recommendedStart) return alert("Genera un plan primero.");
-            
-            const now = new Date();
-            const start = new Date(t.recommendedStart);
-            const end = new Date(t.recommendedEnd);
-            
-            if(now < new Date(start.getTime() - 5*60000)) return alert(`Aún no es hora. Empieza a las ${start.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'})}`);
-            
-            pomoState.taskId = id;
-            pomoState.totalDuration = t.duration || 60;
-            pomoState.endTime = end;
-            pomoState.currentCycle = 0;
-            pomoState.isBreak = false;
-
-            $('pomoTaskName').innerText = t.title;
-            
-            if(pomoState.totalDuration <= 30) { pomoState.cycles = 1; pomoState.timeLeft = pomoState.totalDuration * 60; }
-            else { pomoState.cycles = Math.ceil(pomoState.totalDuration / 25); pomoState.timeLeft = 25 * 60; }
-
-            updatePomoUI();
-            $('pomoScreen').classList.add('active');
-        };
-
-        window.togglePomo = () => {
-            const btn = $('pomoPlay');
-            if(pomoState.interval) {
-                clearInterval(pomoState.interval); pomoState.interval = null;
-                btn.innerHTML = '<i class="fas fa-play"></i> Continuar';
-            } else {
-                btn.innerHTML = '<i class="fas fa-pause"></i> Pausar';
-                pomoState.interval = setInterval(() => {
-                    pomoState.timeLeft--;
-                    if(new Date() >= pomoState.endTime) { clearInterval(pomoState.interval); pomoState.interval = null; checkCompletion(); return; }
-                    if(pomoState.timeLeft <= 0) handleCycleEnd();
-                    updatePomoUI();
-                }, 1000);
-            }
-        };
-
-        function handleCycleEnd() {
-            if(pomoState.isBreak) {
-                pomoState.isBreak = false; pomoState.currentCycle++;
-                if(pomoState.currentCycle < pomoState.cycles) pomoState.timeLeft = 25 * 60;
-                else checkCompletion();
-            } else { pomoState.isBreak = true; pomoState.timeLeft = 5 * 60; }
-        }
-
-        function checkCompletion() {
-            const t = DB.tasks[pomoState.taskId];
-            const resp = confirm(`¡Tiempo finalizado!\n¿Completaste la tarea?`);
-            if(resp) { completeTask(pomoState.taskId); closePomo(); }
-            else {
-                alert("Recalculando...");
-                const remainingMins = Math.round((new Date(t.dueDate + 'T' + t.dueTime) - new Date()) / 60000);
-                tempTaskData = { ...t };
-                tempTaskData.estimatedDuration = Math.max(30, remainingMins * 0.5);
-                tempTaskData.title = "(Arrastre) " + t.title;
-                performCalculation();
-                openModal('resultModal');
-                closePomo();
-            }
-        }
-
-        window.resetPomo = () => { clearInterval(pomoState.interval); pomoState.interval = null; startPomo(pomoState.taskId); };
-        window.closePomo = () => { clearInterval(pomoState.interval); pomoState.interval = null; $('pomoScreen').classList.remove('active'); };
-
-        function updatePomoUI() {
-            const m = Math.floor(pomoState.timeLeft/60);
-            const s = pomoState.timeLeft%60;
-            $('pomoClock').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-            let statusText = pomoState.isBreak ? "Descanso" : "Enfoque";
-            $('pomoCycleInfo').innerText = `Ciclo ${pomoState.currentCycle + 1} de ${pomoState.cycles} - ${statusText}`;
-            $('pomoClock').style.color = pomoState.isBreak ? 'var(--success)' : 'var(--primary)';
-        }
-
-        // --- 11. NOTIFICACIONES PUSH ---
-        let lastChecked = new Set();
-
-        async function programarNotificacionesPush(task) {
-            // Esta función ya no necesita enviar a Pipedream, el reloj se encarga.
-            // Solo la llamamos en confirmSave para mantener tu flujo, pero el reloj hace el trabajo real.
-            iniciarRelojNotificaciones();
-        }
-
-        function iniciarRelojNotificaciones() {
-            if (window._relojNotifsActivo) return; // Evitar crear múltiples relojes
-            window._relojNotifsActivo = true;
-            verificarTareas(); // Verificar inmediato
-            setInterval(verificarTareas, 30000); // Verificar cada 30 segundos
-        }
-
-        async function verificarTareas() {
-            const tasks = DB.tasks || {};
-            const now = new Date();
-
-            for (const [id, task] of Object.entries(tasks)) {
-                if (task.completed) continue;
-
-                // TIPO 1: 10 minutos antes de EMPEZAR
-                if (task.recommendedStart) {
-                    const inicio = new Date(task.recommendedStart);
-                    const diezMinAntes = new Date(inicio.getTime() - 10 * 60000);
-                    
-                    if (now >= diezMinAntes && now < inicio) {
-                        const key = `10m_${id}`;
-                        if (!lastChecked.has(key)) {
-                            lastChecked.add(key);
-                            await enviarNotificacionNativa("⏰ Thynka: Es hora de empezar", `Empieza ahora: "${task.title}"`);
-                        }
-                    }
-                }
-
-                // TIPO 3: URGENTE - Prioridad alta + vence en 3 horas
-                if ((task.priority === 'alta' || task.difficulty === 'alta') && task.dueDate) {
-                    const vencimiento = new Date(task.dueDate + 'T' + (task.dueTime || '23:59'));
-                    const tresHorasAntes = new Date(vencimiento.getTime() - 3 * 3600000);
-                    
-                    if (now >= tresHorasAntes && now < new Date(tresHorasAntes.getTime() + 60000)) {
-                        const key = `3h_${id}`;
-                        if (!lastChecked.has(key)) {
-                            lastChecked.add(key);
-                            await enviarNotificacionNativa("🚨 Thynka: ¡Urgente!", `"${task.title}" vence en 3 horas.`);
-                        }
-                    }
-                }
-
-                // TIPO 2: Próximos a vencer en 3 días
-                if (task.dueDate) {
-                    const vencimiento = new Date(task.dueDate + 'T' + (task.dueTime || '23:59'));
-                    const tresDiasAntes = new Date(vencimiento.getTime() - 3 * 86400000);
-                    
-                    if (now >= tresDiasAntes && now < new Date(tresDiasAntes.getTime() + 60000)) {
-                        const key = `3d_${id}`;
-                        if (!lastChecked.has(key)) {
-                            lastChecked.add(key);
-                            await enviarNotificacionNativa("📅 Thynka: Tarea próxima", `"${task.title}" vence en 3 días.`);
-                        }
-                    }
+// ============================================================
+// NOTIFICACIONES (conservado del original, adaptado a localStorage)
+// ============================================================
+function iniciarRelojNotificaciones() {
+    if (window._relojNotifsActivo) return;
+    window._relojNotifsActivo = true;
+    verificarTareas();
+    setInterval(verificarTareas, 30000);
+}
+async function verificarTareas() {
+    const tasks = DB.tasks || {};
+    const now = new Date();
+    for (const [id, task] of Object.entries(tasks)) {
+        if (task.completed) continue;
+        if (task.recommendedStart) {
+            const inicio = new Date(task.recommendedStart);
+            const diezMinAntes = new Date(inicio.getTime() - 10 * 60000);
+            if (now >= diezMinAntes && now < inicio) {
+                const key = `10m_${id}`;
+                if (!lastChecked.has(key)) {
+                    lastChecked.add(key);
+                    enviarNotificacionNativa("⏰ Thynka: Es hora de empezar", `Empieza ahora: "${task.title}"`);
                 }
             }
         }
-
-        async function enviarNotificacionNativa(title, body) {
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try {
-                    new Notification(title, { body: body, requireInteraction: true });
-                } catch(e) {}
-            }
-            if ('Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission();
+        if ((task.difficulty === 'alta') && task.dueDate) {
+            const venc = new Date(task.dueDate + 'T' + (task.dueTime || '23:59'));
+            const tresHorasAntes = new Date(venc.getTime() - 3 * 3600000);
+            if (now >= tresHorasAntes && now < new Date(tresHorasAntes.getTime() + 60000)) {
+                const key = `3h_${id}`;
+                if (!lastChecked.has(key)) {
+                    lastChecked.add(key);
+                    enviarNotificacionNativa("🚨 Thynka: ¡Urgente!", `"${task.title}" vence en 3 horas.`);
+                }
             }
         }
-    </script>
+        if (task.dueDate) {
+            const venc = new Date(task.dueDate + 'T' + (task.dueTime || '23:59'));
+            const tresDiasAntes = new Date(venc.getTime() - 3 * 86400000);
+            if (now >= tresDiasAntes && now < new Date(tresDiasAntes.getTime() + 60000)) {
+                const key = `3d_${id}`;
+                if (!lastChecked.has(key)) {
+                    lastChecked.add(key);
+                    enviarNotificacionNativa("📅 Thynka: Tarea próxima", `"${task.title}" vence en 3 días.`);
+                }
+            }
+        }
+    }
+}
+function enviarNotificacionNativa(title, body) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body, requireInteraction: true }); } catch(e) {}
+    }
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}
+
+// ============================================================
+// EXPORTAR DATOS
+// ============================================================
+window.exportData = () => {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'thynka_backup.json'; a.click();
+    URL.revokeObjectURL(url);
+};
+
+// ============================================================
+// RENDER GLOBAL
+// ============================================================
+function renderAll() {
+    renderTable();
+    updateStats();
+    renderMoodBanner();
+    renderSidebarSubjects();
+}
+
+// ============================================================
+// INICIALIZACIÓN
+// ============================================================
+function init() {
+    populateSubjects();
+    loadScheduleUI();
+    renderAll();
+    iniciarRelojNotificaciones();
+    // Verificar cada minuto si toca re-preguntar la energía
+    setInterval(checkEnergyTimer, 60000);
+    // Saludar al iniciar
+    setTimeout(() => {
+        if (shouldAskEnergy()) askEnergy();
+    }, 800);
+}
+init();
+</script>
 </body>
 </html>
