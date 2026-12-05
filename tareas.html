@@ -544,6 +544,7 @@
             <button class="btn btn-secondary" onclick="togglePanel('schedulePanel')"><i class="fas fa-cog"></i> Horarios</button>
             <button class="btn btn-secondary" onclick="askEnergy()"><i class="fas fa-bolt"></i> Estado de ánimo</button>
             <button class="btn btn-primary" onclick="openNewTask()"><i class="fas fa-plus"></i> Nueva Tarea</button>
+            <button class="btn btn-danger" onclick="deleteAllTasks()" title="Borrar todas las tareas (cambio de semestre)"><i class="fas fa-trash-alt"></i> Borrar todo</button>
         </div>
     </div>
 
@@ -1058,11 +1059,45 @@ window.editTask = (id) => {
 };
 
 window.deleteTask = (id) => {
-    if (confirm("¿Eliminar esta tarea?")) {
+    const t = DB.tasks[id];
+    const nombre = t ? `"${t.title}"` : 'esta tarea';
+    if (confirm(`¿Eliminar ${nombre}? Esta acción no se puede deshacer.`)) {
         delete DB.tasks[id];
         saveDB();
         renderAll();
     }
+};
+
+// Borrar TODAS las tareas (para cambio de semestre).
+// Doble confirmación por seguridad: primero pregunta, luego pide escribir
+// una palabra clave para evitar borrados accidentales.
+window.deleteAllTasks = () => {
+    const total = Object.keys(DB.tasks || {}).length;
+    if (total === 0) {
+        alert("No hay tareas para borrar.");
+        return;
+    }
+    // 1ª confirmación: aviso del alcance
+    const primera = confirm(
+        `Vas a borrar TODAS tus tareas (${total}).\n` +
+        `Esto se hace normalmente al cambiar de semestre.\n\n` +
+        `¿Seguro que quieres continuar?`
+    );
+    if (!primera) return;
+
+    // 2ª confirmación: palabra clave para evitar clicks accidentales
+    const clave = prompt(
+        `Para confirmar, escribe BORRAR (en mayúsculas):`
+    );
+    if (clave !== 'BORRAR') {
+        alert("Cancelado: la palabra no coincide. No se borró nada.");
+        return;
+    }
+
+    DB.tasks = {};
+    saveDB();
+    renderAll();
+    alert(`Se borraron las ${total} tareas. Materias y horarios se conservaron.`);
 };
 
 // ============================================================
