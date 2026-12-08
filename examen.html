@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -30,6 +31,7 @@
             --warning: #d97706;
             --warning-light: #fffbeb;
             --info: #2563eb;
+            --info-light: #eff6ff;
             --overlay-bg: rgba(0, 0, 0, 0.7);
             --shadow-sm: 0 2px 5px rgba(107, 85, 56, 0.05);
             --shadow-md: 0 4px 15px rgba(107, 85, 56, 0.1);
@@ -61,10 +63,11 @@
             --danger-light: rgba(220, 38, 38, 0.15);
             --success-light: rgba(22, 163, 74, 0.15);
             --warning-light: rgba(217, 119, 6, 0.15);
+            --info-light: rgba(37, 99, 235, 0.15);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+
         html, body {
             height: 100%;
             font-family: 'Poppins', sans-serif;
@@ -81,14 +84,14 @@
         ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary-light); }
 
-        /* Sidebar */
+        /* ============ SIDEBAR ============ */
         .sidebar {
             position: fixed;
             left: 0; top: 0;
             height: 100vh;
             width: var(--sidebar-width);
             background: var(--bg-secondary);
-            box-shadow: 2px 0 15px var(--shadow-md);
+            box-shadow: 2px 0 15px rgba(107, 85, 56, 0.1);
             z-index: 999;
             display: flex;
             flex-direction: column;
@@ -115,11 +118,7 @@
             text-decoration: none;
         }
 
-        .sidebar-menu {
-            flex: 1;
-            padding: 20px 0;
-            overflow-y: auto;
-        }
+        .sidebar-menu { flex: 1; padding: 20px 0; overflow-y: auto; }
 
         .menu-section-title {
             padding: 15px 30px 10px;
@@ -151,10 +150,7 @@
             transition: opacity var(--transition-fast);
         }
 
-        .menu-item:hover {
-            background: var(--bg-primary);
-            color: var(--text-primary);
-        }
+        .menu-item:hover { background: var(--bg-primary); color: var(--text-primary); }
 
         .menu-item.active {
             background: var(--bg-primary);
@@ -165,7 +161,7 @@
 
         .menu-item.active i { opacity: 1; color: var(--primary); }
 
-        /* Controles */
+        /* ============ CONTROLES FLOTANTES ============ */
         .menu-toggle {
             position: fixed;
             left: 20px; top: 20px;
@@ -218,7 +214,7 @@
 
         .overlay.active { opacity: 1; visibility: visible; }
 
-        /* Layout Principal */
+        /* ============ LAYOUT PRINCIPAL ============ */
         .main-container {
             flex: 1;
             margin-left: 0;
@@ -247,20 +243,19 @@
             margin-left: 60px;
         }
 
-        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
 
         .content-wrapper {
             flex: 1;
             display: grid;
-            grid-template-columns: 1fr 380px;
+            grid-template-columns: 1fr 400px;
             gap: 0;
-            overflow: hidden;
         }
 
         .main-content {
             padding: 25px 30px;
-            overflow-y: auto;
             background: var(--bg-primary);
+            min-width: 0;
         }
 
         .side-panel {
@@ -268,10 +263,40 @@
             border-left: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            overflow-y: auto;
         }
 
-        /* Cards y Componentes */
+        /* ============ BOTONES ============ */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background: var(--border-color); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-ghost-danger { background: transparent; color: var(--danger); border: 1px solid transparent; }
+        .btn-ghost-danger:hover { background: var(--danger-light); border-color: var(--danger); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; }
+        .btn-block { width: 100%; }
+
+        /* ============ TARJETAS ============ */
         .card {
             background: var(--bg-secondary);
             border-radius: 16px;
@@ -305,37 +330,13 @@
 
         .card-body { padding: 20px; }
 
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all var(--transition-fast);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            font-family: inherit;
-        }
-
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
-        .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); }
-        .btn-secondary:hover { background: var(--border-color); }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-warning { background: var(--warning); color: white; }
-        .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 10px; }
-        .btn-sm { padding: 6px 12px; font-size: 0.75rem; }
-
-        /* Secciones */
         .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .section-title {
@@ -344,397 +345,73 @@
             color: var(--primary-dark);
         }
 
-        /* Lista de Exámenes */
-        .exam-list { display: flex; flex-direction: column; gap: 12px; }
-
-        .exam-card {
-            background: var(--bg-secondary);
-            border-radius: 14px;
-            border: 1px solid var(--border-color);
-            padding: 18px 20px;
+        /* ============ STATS HERO ============ */
+        .stats-grid {
             display: grid;
-            grid-template-columns: auto 1fr auto;
-            gap: 16px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            display: flex;
             align-items: center;
-            transition: all var(--transition-fast);
-            cursor: pointer;
+            gap: 16px;
             position: relative;
             overflow: hidden;
         }
 
-        .exam-card::before {
+        .stat-card::after {
             content: '';
             position: absolute;
-            left: 0; top: 0; bottom: 0;
-            width: 4px;
-            transition: all var(--transition-fast);
+            right: -25px; top: -25px;
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            opacity: 0.12;
+            background: currentColor;
         }
 
-        .exam-card.urgent::before { background: var(--urgent-red); }
-        .exam-card.warning::before { background: var(--urgent-orange); }
-        .exam-card.calm::before { background: var(--calm-green); }
+        .stat-card.urgent { background: linear-gradient(135deg, var(--danger-light), var(--bg-secondary)); color: var(--urgent-red); border-color: transparent; }
+        .stat-card.warning { background: linear-gradient(135deg, var(--warning-light), var(--bg-secondary)); color: var(--urgent-orange); border-color: transparent; }
+        .stat-card.calm { background: linear-gradient(135deg, var(--success-light), var(--bg-secondary)); color: var(--calm-green); border-color: transparent; }
 
-        .exam-card:hover { 
-            transform: translateX(5px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .exam-card.completed {
-            opacity: 0.6;
-            background: var(--bg-primary);
-        }
-
-        .exam-checkbox {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 2px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all var(--transition-fast);
-            background: var(--bg-primary);
-        }
-
-        .exam-checkbox:hover { border-color: var(--primary); }
-        .exam-checkbox.checked { background: var(--success); border-color: var(--success); color: white; }
-
-        .exam-content h4 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .exam-content p {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-        }
-
-        .exam-meta {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .exam-meta-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        .exam-meta-item i { font-size: 0.7rem; }
-
-        .exam-days-badge {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-align: center;
-            min-width: 80px;
-        }
-
-        .exam-days-badge.urgent {
-            background: var(--danger-light);
-            color: var(--danger);
-        }
-
-        .exam-days-badge.warning {
-            background: var(--warning-light);
-            color: var(--warning);
-        }
-
-        .exam-days-badge.calm {
-            background: var(--success-light);
-            color: var(--success);
-        }
-
-        .important-badge {
-            position: absolute;
-            top: 10px; right: 10px;
-            font-size: 0.65rem;
-            background: var(--danger);
-            color: white;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-weight: 600;
-        }
-
-        /* Modal */
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: var(--overlay-bg);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 3000;
-            opacity: 0;
-            visibility: hidden;
-            transition: all var(--transition-med);
-            backdrop-filter: blur(5px);
-        }
-
-        .modal.active { opacity: 1; visibility: visible; }
-
-        .modal-content {
-            background: var(--bg-secondary);
-            width: 100%;
-            max-width: 520px;
-            max-height: 90vh;
-            overflow-y: auto;
-            border-radius: 20px;
-            box-shadow: var(--shadow-lg);
-            transform: scale(0.9);
-            transition: transform var(--transition-med);
-        }
-
-        .modal.active .modal-content { transform: scale(1); }
-
-        .modal-header {
-            padding: 20px 25px;
-            background: var(--bg-tertiary);
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-title { font-weight: 700; font-size: 1.1rem; color: var(--primary-dark); }
-
-        .modal-body { padding: 25px; }
-
-        .modal-footer {
-            padding: 15px 25px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .form-group { margin-bottom: 18px; }
-
-        .form-label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-primary);
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 0.9rem;
-            transition: border var(--transition-fast);
-            color: var(--text-primary);
-        }
-
-        .form-input:focus { outline: none; border-color: var(--primary); }
-
-        .form-row { display: flex; gap: 15px; }
-        .form-row > * { flex: 1; }
-
-        textarea.form-input { min-height: 80px; resize: vertical; }
-
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px;
-            background: var(--bg-primary);
-            border-radius: 10px;
-            cursor: pointer;
-        }
-
-        .checkbox-group input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
-        }
-
-        /* Simulador de Promedio */
-        .simulator-card {
-            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 20px;
-            border: 1px solid var(--border-color);
-        }
-
-        .simulator-title {
-            font-weight: 700;
-            font-size: 0.9rem;
-            color: var(--primary-dark);
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .simulator-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 15px;
-        }
-
-        .simulator-result {
-            padding: 15px;
-            background: var(--bg-primary);
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        .result-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--primary);
-            font-family: 'Playfair Display', serif;
-        }
-
-        .result-label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        /* Notas */
-        .notes-section {
-            padding: 20px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .notes-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-
-        .note-item {
-            padding: 12px 15px;
-            background: var(--bg-primary);
-            border-radius: 10px;
-            border-left: 3px solid var(--primary);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .note-item h5 {
-            font-size: 0.85rem;
-            color: var(--text-primary);
-            margin-bottom: 3px;
-        }
-
-        .note-item p {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-        }
-
-        .note-item .note-grade {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        .delete-note {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 4px;
-            border-radius: 6px;
-            transition: all var(--transition-fast);
-        }
-
-        .delete-note:hover { color: var(--danger); background: var(--danger-light); }
-
-        /* Bloques de Estudio */
-        .study-blocks-section {
-            padding: 20px;
-            flex: 1;
-        }
-
-        .next-study-block {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        .stat-icon {
+            width: 52px; height: 52px;
             border-radius: 14px;
-            padding: 20px;
-            color: white;
-            margin-bottom: 20px;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
         }
 
-        .next-study-block h4 {
-            font-size: 0.8rem;
-            opacity: 0.9;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+        .stat-info { min-width: 0; }
 
-        .next-study-block .time {
-            font-size: 1.4rem;
+        .stat-value {
+            font-size: 1.9rem;
             font-weight: 700;
             font-family: 'Playfair Display', serif;
+            color: inherit;
+            line-height: 1.1;
         }
 
-        .next-study-block .subject {
-            font-size: 0.9rem;
-            opacity: 0.9;
-            margin-top: 5px;
-        }
+        .stat-card.urgent .stat-value { color: var(--urgent-red); }
+        .stat-card.warning .stat-value { color: var(--urgent-orange); }
+        .stat-card.calm .stat-value { color: var(--calm-green); }
 
-        .study-block-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .study-block-item {
-            padding: 12px 15px;
-            background: var(--bg-primary);
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid var(--border-color);
-        }
-
-        .study-block-item .block-time {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .study-block-item .block-exam {
-            font-size: 0.75rem;
+        .stat-label {
+            font-size: 0.7rem;
             color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .delete-block {
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all var(--transition-fast);
-        }
-
-        .delete-block:hover { background: var(--danger-light); color: var(--danger); }
-
-        /* Tabs */
+        /* ============ TABS ============ */
         .tabs {
             display: flex;
             gap: 4px;
@@ -742,6 +419,7 @@
             padding: 4px;
             border-radius: 12px;
             margin-bottom: 20px;
+            border: 1px solid var(--border-color);
         }
 
         .tab-btn {
@@ -756,7 +434,13 @@
             font-size: 0.8rem;
             transition: all var(--transition-fast);
             font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
         }
+
+        .tab-btn i { font-size: 0.75rem; opacity: 0.8; }
 
         .tab-btn.active {
             background: var(--bg-secondary);
@@ -764,82 +448,1101 @@
             box-shadow: var(--shadow-sm);
         }
 
-        /* Stats Grid */
-        .stats-grid {
+        /* ============ LISTA DE EXAMENES ============ */
+        .exam-list { display: flex; flex-direction: column; gap: 14px; }
+
+        .exam-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 18px 20px;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 25px;
+            grid-template-columns: auto 1fr auto;
+            gap: 16px;
+            align-items: center;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            position: relative;
+            overflow: visible;
         }
 
-        .stat-card {
+        .exam-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 5px;
+            border-radius: 16px 0 0 16px;
+            transition: all var(--transition-fast);
+        }
+
+        .exam-card.urgent::before { background: var(--urgent-red); }
+        .exam-card.warning::before { background: var(--urgent-orange); }
+        .exam-card.calm::before { background: var(--calm-green); }
+
+        .exam-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        /* Mientras su menu esta abierto, la tarjeta debe pintarse por
+           encima de las siguientes: el :hover con transform crea un
+           stacking context que, sin z-index, deja el menu por DEBAJO
+           de la tarjeta siguiente. */
+        .exam-card.menu-open { z-index: 5; }
+
+        .exam-card.completed { opacity: 0.62; background: var(--bg-primary); }
+
+        .exam-checkbox {
+            width: 30px; height: 30px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--bg-primary);
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .exam-checkbox:hover { border-color: var(--primary); transform: scale(1.08); }
+        .exam-checkbox.checked { background: var(--success); border-color: var(--success); color: white; }
+
+        .exam-content { min-width: 0; }
+
+        .exam-top-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+        }
+
+        .exam-content h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .exam-card.completed .exam-content h4 { text-decoration: line-through; }
+
+        .subject-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .subject-chip .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+        .modalidad-chip {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: var(--info-light);
+            color: var(--info);
+            white-space: nowrap;
+        }
+
+        .exam-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .exam-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .exam-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .exam-meta-item i { font-size: 0.7rem; }
+
+        .exam-temario-progress { max-width: 340px; }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 6px;
+            background: var(--bg-tertiary);
+            overflow: hidden;
+        }
+
+        .progress > i {
+            display: block;
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress > i.hot { background: linear-gradient(90deg, #f87171, var(--urgent-red)); }
+        .progress > i.warm { background: linear-gradient(90deg, #fdba74, var(--urgent-orange)); }
+        .progress > i.ok { background: linear-gradient(90deg, #86efac, var(--calm-green)); }
+
+        .exam-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .exam-days-badge {
+            padding: 8px 16px;
+            border-radius: 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: center;
+            min-width: 86px;
+            white-space: nowrap;
+        }
+
+        .exam-days-badge.urgent { background: var(--danger-light); color: var(--danger); }
+        .exam-days-badge.warning { background: var(--warning-light); color: var(--warning); }
+        .exam-days-badge.calm { background: var(--success-light); color: var(--success); }
+
+        .card-menu-wrap { position: relative; }
+
+        .card-menu-btn {
+            width: 34px; height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 0.9rem;
+        }
+
+        .card-menu-btn:hover { background: var(--bg-tertiary); color: var(--primary-dark); }
+
+        .card-menu {
+            position: absolute;
+            right: 0; top: 40px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            min-width: 190px;
+            padding: 6px;
+            z-index: 60;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: all var(--transition-fast);
+        }
+
+        .card-menu.open { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        .card-menu button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: inherit;
+            text-align: left;
+            transition: background var(--transition-fast);
+        }
+
+        .card-menu button i { width: 16px; font-size: 0.8rem; color: var(--text-secondary); }
+
+        .card-menu button:hover { background: var(--bg-primary); }
+        .card-menu button.danger { color: var(--danger); }
+        .card-menu button.danger i { color: var(--danger); }
+        .card-menu button.danger:hover { background: var(--danger-light); }
+
+        .important-badge {
+            position: absolute;
+            top: 12px; right: 14px;
+            font-size: 0.6rem;
+            background: var(--danger);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            z-index: 2;
+        }
+
+        /* ============ MODALES ============ */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-med);
+            backdrop-filter: blur(5px);
+            padding: 20px;
+        }
+
+        .modal.active { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.92) translateY(10px);
+            transition: transform var(--transition-med);
+        }
+
+        .modal-content.wide { max-width: 880px; }
+
+        .modal.active .modal-content { transform: scale(1) translateY(0); }
+
+        .modal-header {
+            padding: 18px 25px;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title i { color: var(--primary); }
+
+        .modal-body { padding: 25px; }
+
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: sticky;
+            bottom: 0;
+            background: var(--bg-secondary);
+        }
+
+        /* ============ FORMULARIOS ============ */
+        .form-group { margin-bottom: 18px; }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .form-label .req { color: var(--danger); }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border var(--transition-fast), box-shadow var(--transition-fast);
+            color: var(--text-primary);
+        }
+
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139, 107, 71, 0.12); }
+
+        .form-row { display: flex; gap: 15px; }
+        .form-row > * { flex: 1; min-width: 0; }
+
+        textarea.form-input { min-height: 70px; resize: vertical; }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-primary);
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .checkbox-group:hover { border-color: var(--primary); }
+
+        .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+
+        .input-with-btn { display: flex; gap: 10px; }
+        .input-with-btn .form-input { flex: 1; }
+
+        /* Secciones numeradas dentro del modal */
+        .form-section { margin-bottom: 28px; }
+        .form-section:last-child { margin-bottom: 0; }
+
+        .form-section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-num {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .form-section-title h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .form-section-title .hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-left: auto;
+            text-align: right;
+        }
+
+        /* ============ TEMARIO (lista dinamica) ============ */
+        .temario-list { display: flex; flex-direction: column; gap: 14px; }
+
+        .tema-card {
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--bg-primary);
+            overflow: hidden;
+            transition: box-shadow var(--transition-fast);
+        }
+
+        .tema-card:hover { box-shadow: var(--shadow-md); }
+
+        .tema-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tema-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--primary);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .tema-title-input {
+            flex: 1;
+            border: 1px solid transparent;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 6px 10px;
+            border-radius: 8px;
+            min-width: 0;
+        }
+
+        .tema-title-input:focus { outline: none; background: var(--bg-secondary); border-color: var(--primary); }
+
+        .tema-remove {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .tema-remove:hover { background: var(--danger-light); color: var(--danger); transform: rotate(90deg); }
+
+        .tema-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .tema-field { min-width: 0; }
+        .tema-field.full { grid-column: 1 / -1; }
+
+        .tema-field-label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+        }
+
+        /* Chips de dominio 0-10 */
+        .dominio-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .dominio-chip {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dominio-chip:hover { border-color: var(--primary); color: var(--primary-dark); transform: translateY(-2px); }
+
+        .dominio-chip.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary-dark);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .dominio-help {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            min-height: 1em;
+            font-style: italic;
+        }
+
+        /* Control segmentado (material / pesadez) */
+        .seg {
+            display: flex;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .seg button {
+            flex: 1;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            padding: 8px 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .seg button i { font-size: 0.7rem; }
+
+        /* En pantallas estrechas los segmentos envuelven en varias filas */
+        @media (max-width: 600px) {
+            .seg { flex-wrap: wrap; }
+            .seg button { flex: 1 1 45%; white-space: normal; text-align: center; }
+        }
+
+        .seg button.active {
+            background: var(--bg-tertiary);
+            color: var(--primary-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .seg.seg-ok-off button.active { background: var(--success-light); color: var(--success); }
+        .seg.seg-warn-off button.active { background: var(--warning-light); color: var(--warning); }
+
+        .tema-input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            transition: border var(--transition-fast);
+        }
+
+        .tema-input:focus { outline: none; border-color: var(--primary); }
+
+        textarea.tema-input { min-height: 52px; resize: vertical; }
+
+        select.tema-input { cursor: pointer; }
+
+        /* Historial de dominio (solo lectura, en la tarjeta del tema) */
+        .historial-box {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .historial-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .historial-list { display: flex; flex-direction: column; gap: 6px; }
+
+        .historial-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .historial-item .h-date { color: var(--text-muted); min-width: 84px; }
+        .historial-item .h-score {
+            min-width: 26px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--bg-tertiary);
+            color: var(--primary-dark);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+        .historial-item .h-motivo { flex: 1; min-width: 0; }
+
+        .historial-empty { font-size: 0.72rem; color: var(--text-muted); font-style: italic; }
+
+        /* Añadir tema */
+        .add-tema-btn {
+            width: 100%;
+            padding: 14px;
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-tema-btn:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--bg-tertiary); }
+
+        /* ============ PANEL LATERAL ============ */
+ .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Motor de recomendación */
+        .engine-card {
+            background: linear-gradient(160deg, var(--bg-tertiary), var(--bg-secondary) 65%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .engine-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .engine-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .energy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
+        .energy-btn {
+            border: 1px solid var(--border-color);
             background: var(--bg-secondary);
             border-radius: 12px;
-            padding: 18px;
+            padding: 12px 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .energy-btn i { font-size: 1.2rem; }
+
+        .energy-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .energy-btn.selected { border-color: var(--primary); color: var(--primary-dark); background: var(--bg-tertiary); box-shadow: var(--shadow-md); }
+
+        .engine-result { display: flex; flex-direction: column; gap: 10px; }
+
+        .engine-empty {
             text-align: center;
+            padding: 14px 10px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .engine-empty i { font-size: 1.4rem; display: block; margin-bottom: 6px; opacity: 0.5; }
+
+        .reco-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .reco-item.pos-1 { border-left-color: var(--urgent-red); }
+        .reco-item.pos-2 { border-left-color: var(--urgent-orange); }
+        .reco-item.pos-3 { border-left-color: var(--warning); }
+
+        .reco-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+
+        .reco-pos {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            color: var(--primary-dark);
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .reco-title { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); flex: 1; min-width: 0; }
+
+        .reco-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+
+        .mini-chip {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .mini-chip.dominio { background: var(--info-light); color: var(--info); }
+        .mini-chip.pesado { background: var(--danger-light); color: var(--danger); }
+        .mini-chip.ligero { background: var(--success-light); color: var(--success); }
+        .mini-chip.stuck { background: var(--warning-light); color: var(--warning); }
+
+        .reco-reason { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 10px; }
+
+        .reco-reason i { color: var(--primary); margin-right: 4px; }
+
+        .reco-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .engine-note {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 4px;
+        }
+
+        .engine-note i { color: var(--info); margin-right: 5px; }
+
+        .engine-note.stuck { border-color: var(--warning); background: var(--warning-light); }
+        .engine-note.stuck i { color: var(--warning); }
+
+        /* Próximo bloque de estudio */
+        .next-study-block {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 14px;
+            padding: 20px;
+            color: white;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .next-study-block::after {
+            content: '';
+            position: absolute;
+            right: -30px; bottom: -30px;
+            width: 110px; height: 110px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .next-study-block h4 {
+            font-size: 0.72rem;
+            opacity: 0.92;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .next-study-block .time {
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .next-study-block .subject { font-size: 0.85rem; opacity: 0.92; margin-top: 5px; position: relative; }
+
+        .study-block-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .study-block-item {
+            padding: 12px 15px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
             border: 1px solid var(--border-color);
         }
 
-        .stat-value {
-            font-size: 1.8rem;
+        .study-block-item .block-time { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
+        .study-block-item .block-exam { font-size: 0.72rem; color: var(--text-secondary); }
+
+        .delete-block {
+            width: 26px; height: 26px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .delete-block:hover { background: var(--danger-light); color: var(--danger); }
+
+        /* Simulador de promedio */
+        .simulator-card {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+        }
+
+        .simulator-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary-dark);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .simulator-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .simulator-result {
+            padding: 14px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.9rem;
             font-weight: 700;
             color: var(--primary);
             font-family: 'Playfair Display', serif;
         }
 
-        .stat-label {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .result-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* Notas */
+        .notes-list { display: flex; flex-direction: column; gap: 10px; max-height: 240px; overflow-y: auto; }
+
+        .note-item {
+            padding: 12px 15px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
         }
 
-        .stat-card.urgent .stat-value { color: var(--urgent-red); }
-        .stat-card.warning .stat-value { color: var(--urgent-orange); }
-        .stat-card.calm .stat-value { color: var(--calm-green); }
+        .note-item h5 { font-size: 0.85rem; color: var(--text-primary); margin-bottom: 3px; }
+        .note-item p { font-size: 0.72rem; color: var(--text-secondary); }
+        .note-item .note-grade { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
 
-        /* Empty State */
-        .empty-state {
+        .delete-note {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+
+        .delete-note:hover { color: var(--danger); background: var(--danger-light); }
+
+        /* ============ PANEL DIARIO (modal) ============ */
+        .daily-hero {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 16px;
+            padding: 22px;
+            color: white;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .daily-hero::after {
+            content: '';
+            position: absolute;
+            right: -35px; top: -35px;
+            width: 130px; height: 130px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        .daily-hero-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 6px; }
+
+        .daily-hero-exam { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+
+        .daily-hero-days {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.3rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .daily-hero-days small { font-size: 0.95rem; font-family: 'Poppins', sans-serif; font-weight: 500; opacity: 0.9; }
+
+        .phrase-box {
+            background: var(--bg-tertiary);
+            border: 1px dashed var(--primary-light);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--primary-dark);
             text-align: center;
-            padding: 50px 20px;
+            margin-bottom: 18px;
+        }
+
+        .phrase-box i { color: var(--primary); margin-right: 6px; }
+
+        .daily-section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
             color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .empty-state i {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            opacity: 0.5;
+        .daily-tema-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 6px; }
+
+        .daily-tema {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
         }
 
-        .empty-state h4 {
-            font-size: 1rem;
-            margin-bottom: 8px;
-            color: var(--text-secondary);
+        .daily-tema-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+
+        .daily-tema-name { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+
+        .daily-tema-score { font-size: 0.75rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
+
+        .daily-tema .falla {
+            margin-top: 8px;
+            font-size: 0.72rem;
+            color: var(--warning);
+            background: var(--warning-light);
+            border-radius: 8px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
         }
 
+        .daily-tema .falla i { margin-top: 2px; flex-shrink: 0; }
+
+        .stuck-badge {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: var(--warning-light);
+            color: var(--warning);
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        /* ============ MODAL SESION (estudiar tema) ============ */
+        .session-topic-banner {
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .session-topic-banner i { font-size: 1.2rem; color: var(--primary); }
+
+        .session-topic-banner .st-name { font-weight: 700; font-size: 0.9rem; color: var(--primary-dark); }
+        .session-topic-banner .st-exam { font-size: 0.72rem; color: var(--text-secondary); }
+
+        .session-prev {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        /* ============ ESTADOS VACIOS ============ */
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; opacity: 0.5; }
+
+        .empty-state h4 { font-size: 1rem; margin-bottom: 8px; color: var(--text-secondary); }
         .empty-state p { font-size: 0.85rem; }
 
-        /* Responsive */
+        /* ============ RESPONSIVE ============ */
         @media (max-width: 1100px) {
-            .content-wrapper {
-                grid-template-columns: 1fr;
-            }
-            .side-panel {
-                display: none;
-            }
+            .content-wrapper { grid-template-columns: 1fr; }
+            .side-panel { border-left: none; border-top: 1px solid var(--border-color); }
         }
 
         @media (max-width: 768px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-            .exam-card {
-                grid-template-columns: auto 1fr;
-            }
-            .exam-days-badge {
-                grid-column: 1 / -1;
-                margin-top: 10px;
-            }
+            .stats-grid { grid-template-columns: 1fr; }
+            .main-content { padding: 18px 16px; }
+            .main-header { padding: 0 16px; }
+            .header-title { font-size: 1.3rem; margin-left: 56px; }
+            .header-actions .btn span { display: none; }
+            .header-actions .btn { padding: 10px 14px; }
+            .exam-card { grid-template-columns: auto 1fr; }
+            .exam-right { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
+            .exam-temario-progress { max-width: none; }
+            .form-row { flex-direction: column; gap: 0; }
+            .tema-body { grid-template-columns: 1fr; }
+            .modal { padding: 0; }
+            .modal-content { max-width: 100%; max-height: 100vh; border-radius: 0; }
+            .modal-content.wide { max-width: 100%; }
+            .energy-row { grid-template-columns: 1fr; }
+            .simulator-form { grid-template-columns: 1fr; }
+            .card-menu { right: 0; }
+            /* En pantallas estrechas las 4 tabs envuelven en 2 filas
+               en lugar de desbordar (overflow-x hidden las cortaba) */
+            .tabs { flex-wrap: wrap; }
+            .tab-btn { flex: 1 1 45%; min-width: 0; }
         }
     </style>
 </head>
@@ -856,7 +1559,7 @@
             <a href="tareas.html" class="menu-item"><i class="fas fa-check-circle"></i>Mis Tareas</a>
             <a href="horario.html" class="menu-item"><i class="fas fa-calendar-alt"></i>Horario</a>
             <a href="examen.html" class="menu-item active"><i class="fas fa-file-alt"></i>Examenes</a>
-            
+
             <div class="menu-section-title">Herramientas</div>
             <a href="asistente.html" class="menu-item"><i class="fas fa-robot"></i>Asistente IA</a>
             <a href="recomendaciones.html" class="menu-item"><i class="fas fa-lightbulb"></i>Aprende</a>
@@ -864,7 +1567,7 @@
                 <i class="fas fa-question-circle"></i>
                 Herramientas
             <a href="patron.html" class="menu-item"><i class="fas fa-chart-line"></i>Analisis</a>
-            
+
             <div class="menu-section-title">Cuenta</div>
             <a href="tutorial.html" class="menu-item"><i class="fas fa-book-open"></i>Tutorial</a>
             <a href="#" class="menu-item" onclick="signOut()"><i class="fas fa-sign-out-alt"></i>Cerrar Sesion</a>
@@ -883,8 +1586,11 @@
         <header class="main-header">
             <h1 class="header-title">Gestion de Examenes</h1>
             <div class="header-actions">
+                <button class="btn btn-ghost-danger" id="btnDeleteAll" title="Borrar todos los examenes">
+                    <i class="fas fa-trash-can"></i> <span>Borrar todo</span>
+                </button>
                 <button class="btn btn-primary" onclick="openExamModal()">
-                    <i class="fas fa-plus"></i> Nuevo Examen
+                    <i class="fas fa-plus"></i> <span>Nuevo Examen</span>
                 </button>
             </div>
         </header>
@@ -895,25 +1601,34 @@
                 <!-- Stats -->
                 <div class="stats-grid">
                     <div class="stat-card urgent">
-                        <div class="stat-value" id="urgentCount">0</div>
-                        <div class="stat-label">Urgentes (menos de 3 dias)</div>
+                        <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="urgentCount">0</div>
+                            <div class="stat-label">Urgentes (menos de 3 dias)</div>
+                        </div>
                     </div>
                     <div class="stat-card warning">
-                        <div class="stat-value" id="warningCount">0</div>
-                        <div class="stat-label">Proximos (1-2 semanas)</div>
+                        <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="warningCount">0</div>
+                            <div class="stat-label">Proximos (1-2 semanas)</div>
+                        </div>
                     </div>
                     <div class="stat-card calm">
-                        <div class="stat-value" id="calmCount">0</div>
-                        <div class="stat-label">Con tiempo (mas de 2 sem)</div>
+                        <div class="stat-icon"><i class="fas fa-seedling"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="calmCount">0</div>
+                            <div class="stat-label">Con tiempo (mas de 2 sem)</div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Tabs -->
                 <div class="tabs">
-                    <button class="tab-btn active" id="tab-all" onclick="filterExams('all')">Todos</button>
-                    <button class="tab-btn" id="tab-pending" onclick="filterExams('pending')">Pendientes</button>
-                    <button class="tab-btn" id="tab-completed" onclick="filterExams('completed')">Completados</button>
-                    <button class="tab-btn" id="tab-important" onclick="filterExams('important')">Importantes</button>
+                    <button class="tab-btn active" id="tab-all" onclick="filterExams('all')"><i class="fas fa-layer-group"></i> Todos</button>
+                    <button class="tab-btn" id="tab-pending" onclick="filterExams('pending')"><i class="fas fa-hourglass"></i> Pendientes</button>
+                    <button class="tab-btn" id="tab-completed" onclick="filterExams('completed')"><i class="fas fa-check-double"></i> Completados</button>
+                    <button class="tab-btn" id="tab-important" onclick="filterExams('important')"><i class="fas fa-star"></i> Importantes</button>
                 </div>
 
                 <!-- Lista de Examenes -->
@@ -922,8 +1637,41 @@
 
             <!-- Panel Lateral -->
             <aside class="side-panel">
-                <!-- Proximo Bloque de Estudio -->
-                <div class="study-blocks-section">
+                <!-- Panel Diario -->
+                <div class="panel-section">
+                    <div class="section-header" style="margin-bottom: 15px;">
+                        <h3 class="card-title" style="font-size: 0.9rem;"><i class="fas fa-sun"></i> Mi dia de hoy</h3>
+                        <button class="btn btn-sm btn-secondary" onclick="showDailyPanel()">
+                            <i class="fas fa-eye"></i> Ver
+                        </button>
+                    </div>
+                    <div class="card" style="padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer;" onclick="showDailyPanel()">
+                        <div class="stat-value" style="font-size: 1.5rem;" id="dailyCountdown">--</div>
+                        <div style="font-size: 0.72rem; color: var(--text-secondary);" id="dailyNextName">Para el examen mas cercano</div>
+                    </div>
+                </div>
+
+                <!-- Motor de recomendacion -->
+                <div class="panel-section">
+                    <div class="engine-card">
+                        <div class="engine-title"><i class="fas fa-wand-magic-sparkles" style="color: var(--primary);"></i> ¿Que estudio ahora?</div>
+                        <div class="engine-sub">Elige tu energia y recibe tus temas segun tu dominio.</div>
+                        <div class="energy-row">
+                            <button class="energy-btn" id="btnEnergyLow" onclick="setEnergy('low')">
+                                <i class="fas fa-battery-quarter"></i> Cansado/a
+                            </button>
+                            <button class="energy-btn" id="btnEnergyOk" onclick="setEnergy('ok')">
+                                <i class="fas fa-battery-full"></i> Con energia
+                            </button>
+                        </div>
+                        <div class="engine-result" id="engineResult">
+                            <div class="engine-empty"><i class="fas fa-hand-pointer"></i>Selecciona tu nivel de energia para recibir una recomendacion.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloques de estudio -->
+                <div class="panel-section">
                     <div class="next-study-block" id="nextStudyBlock">
                         <h4><i class="fas fa-clock"></i> Tu proximo bloque de estudio</h4>
                         <div class="time" id="nextBlockTime">Sin bloques programados</div>
@@ -941,7 +1689,7 @@
                 </div>
 
                 <!-- Simulador de Promedio -->
-                <div class="notes-section">
+                <div class="panel-section">
                     <div class="simulator-card">
                         <div class="simulator-title">
                             <i class="fas fa-calculator"></i> Simulador de Promedio
@@ -968,7 +1716,7 @@
                                 <input type="number" class="form-input" id="simCurrentAvg" placeholder="75" min="0" max="100" style="padding: 8px 12px; font-size: 0.8rem;">
                             </div>
                         </div>
-                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 15px;" onclick="simulateGrade()">
+                        <button class="btn btn-primary btn-block" style="margin-bottom: 15px;" onclick="simulateGrade()">
                             <i class="fas fa-chart-line"></i> Calcular
                         </button>
                         <div class="simulator-result">
@@ -979,7 +1727,7 @@
                 </div>
 
                 <!-- Cuadro de Notas -->
-                <div class="notes-section" style="border-bottom: none;">
+                <div class="panel-section" style="border-bottom: none;">
                     <div class="section-header" style="margin-bottom: 15px;">
                         <h3 class="card-title" style="font-size: 0.9rem;"><i class="fas fa-sticky-note"></i> Cuadro de Notas</h3>
                         <button class="btn btn-sm btn-secondary" onclick="openNoteModal()">
@@ -992,53 +1740,91 @@
         </div>
     </div>
 
-    <!-- Modal Nuevo Examen -->
+    <!-- ============ MODAL EXAMEN (2 secciones + temario) ============ -->
     <div class="modal" id="examModal">
-        <div class="modal-content">
+        <div class="modal-content wide">
             <div class="modal-header">
-                <h3 class="modal-title" id="examModalTitle">Registrar Examen</h3>
+                <h3 class="modal-title"><i class="fas fa-file-pen"></i> <span id="examModalTitle">Registrar Examen</span></h3>
                 <button class="btn btn-icon btn-sm btn-secondary" onclick="closeExamModal()"><i class="fas fa-times"></i></button>
             </div>
             <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label">Titulo del Examen *</label>
-                    <input type="text" class="form-input" id="inputExamTitle" placeholder="Ej: Final de Matematicas">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Materia *</label>
-                    <div style="display: flex; gap: 10px;">
-                        <select class="form-input" id="inputExamSubject" style="flex: 1;"></select>
-                        <button class="btn btn-secondary" onclick="addSubjectQuick()"><i class="fas fa-plus"></i></button>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label">Fecha *</label>
-                        <input type="date" class="form-input" id="inputExamDate">
+
+                <!-- SECCION 1: Datos generales -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <span class="section-num">1</span>
+                        <h4>Datos generales del examen</h4>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Hora</label>
-                        <input type="time" class="form-input" id="inputExamTime" value="09:00">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Descripcion</label>
-                    <textarea class="form-input" id="inputExamDesc" placeholder="Temas a evaluar, material de estudio..."></textarea>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label">Peso del Examen (%)</label>
-                        <input type="number" class="form-input" id="inputExamWeight" placeholder="25" min="1" max="100">
+                        <label class="form-label">Nombre del examen <span class="req">*</span></label>
+                        <input type="text" class="form-input" id="inputExamTitle" placeholder="Ej: Parcial 1 — Microeconomia">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Duracion estimada (min)</label>
-                        <input type="number" class="form-input" id="inputExamDuration" placeholder="120" min="30">
+                        <label class="form-label">Materia <span class="req">*</span></label>
+                        <div class="input-with-btn">
+                            <select class="form-input" id="inputExamSubject"></select>
+                            <button class="btn btn-secondary" onclick="addSubjectQuick()" title="Agregar materia nueva"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Fecha del examen <span class="req">*</span></label>
+                            <input type="date" class="form-input" id="inputExamDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Hora del examen</label>
+                            <input type="time" class="form-input" id="inputExamTime" value="08:00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Modalidad o tipo de examen</label>
+                        <div class="seg">
+                            <button type="button" data-modalidad="teorico" onclick="setModalidad('teorico')"><i class="fas fa-book"></i> Teorico</button>
+                            <button type="button" data-modalidad="practico" onclick="setModalidad('practico')"><i class="fas fa-square-root-variable"></i> Practico / Ejercicios</button>
+                            <button type="button" data-modalidad="mixto" onclick="setModalidad('mixto')"><i class="fas fa-code-branch"></i> Mixto</button>
+                            <button type="button" data-modalidad="oral" onclick="setModalidad('oral')"><i class="fas fa-microphone"></i> Oral / Exposicion</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Observaciones generales</label>
+                        <textarea class="form-input" id="inputExamDesc" placeholder="Temario, formato o condiciones de la evaluacion..."></textarea>
                     </div>
                 </div>
-                <div class="form-group">
-                    <div class="checkbox-group" onclick="toggleImportant()">
-                        <input type="checkbox" id="inputExamImportant">
-                        <span style="font-size: 0.85rem;">Marcar como importante (genera bloques de estudio automaticos)</span>
+
+                <!-- SECCION 2: Temario -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <span class="section-num">2</span>
+                        <h4>Temario del examen</h4>
+                        <span class="hint" id="temarioSummary">0 temas</span>
+                    </div>
+                    <div class="temario-list" id="temarioList"></div>
+                    <button class="add-tema-btn" style="margin-top: 14px;" onclick="addTema()">
+                        <i class="fas fa-circle-plus"></i> Agregar tema al temario
+                    </button>
+                </div>
+
+                <!-- SECCION 3: Ajustes -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <span class="section-num">3</span>
+                        <h4>Ajustes</h4>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Peso del examen (%)</label>
+                            <input type="number" class="form-input" id="inputExamWeight" placeholder="25" min="1" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Duracion estimada (min)</label>
+                            <input type="number" class="form-input" id="inputExamDuration" placeholder="120" min="30">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <div class="checkbox-group" onclick="toggleImportant()">
+                            <input type="checkbox" id="inputExamImportant">
+                            <span style="font-size: 0.85rem;">Marcar como importante (genera bloques de estudio automaticos)</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1046,11 +1832,66 @@
                 <button class="btn btn-danger" id="btnDeleteExam" style="display:none;" onclick="deleteExam()">
                     <i class="fas fa-trash"></i> Eliminar
                 </button>
-                
-                <div style="display:flex; gap:10px;">
+                <div style="display:flex; gap:10px; margin-left: auto;">
                     <button class="btn btn-secondary" onclick="closeExamModal()">Cancelar</button>
                     <button class="btn btn-primary" onclick="saveExam()"><i class="fas fa-save"></i> Guardar</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL SESION DE ESTUDIO ============ -->
+    <div class="modal" id="sessionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-bolt"></i> Cerrar sesion de estudio</h3>
+                <button class="btn btn-icon btn-sm btn-secondary" onclick="closeSessionModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="session-topic-banner">
+                    <i class="fas fa-book-open"></i>
+                    <div>
+                        <div class="st-name" id="sessionTemaName"></div>
+                        <div class="st-exam" id="sessionExamName"></div>
+                    </div>
+                </div>
+                <div id="sessionPrev" class="session-prev"></div>
+                <div class="form-group">
+                    <label class="form-label">Nuevo dominio (0 a 10)</label>
+                    <div class="dominio-chips" id="sessionDominioChips"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Proximo paso (que quedo pendiente)</label>
+                    <textarea class="form-input" id="sessionProximoPaso" placeholder="Ej: terminar los ejercicios del punto 3 y repasar la grafica..."></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Motivo de la dificultad (si la hubo)</label>
+                    <select class="form-input" id="sessionMotivoFallo">
+                        <option value="">— Ninguno / no aplica —</option>
+                        <option value="falta de teoria">Falta de teoria</option>
+                        <option value="error de calculo/procedimiento">Error de calculo / procedimiento</option>
+                        <option value="confusion de conceptos">Confusion de conceptos</option>
+                        <option value="falta de tiempo">Falta de tiempo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeSessionModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmSession()"><i class="fas fa-check"></i> Guardar sesion</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL PANEL DIARIO ============ -->
+    <div class="modal" id="dailyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-sun"></i> Tu dia — resumen de estudio</h3>
+                <button class="btn btn-icon btn-sm btn-secondary" onclick="closeDailyModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="dailyBody"></div>
+            <div class="modal-footer" style="justify-content: flex-end;">
+                <button class="btn btn-primary" onclick="closeDailyModal()"><i class="fas fa-check"></i> Entendido</button>
             </div>
         </div>
     </div>
@@ -1071,7 +1912,7 @@
                     <label class="form-label">Nombre de evaluacion</label>
                     <input type="text" class="form-input" id="inputNoteName" placeholder="Ej: Parcial 1">
                 </div>
-                <div class="form-group">
+                <div class="form-group" style="margin-bottom: 0;">
                     <label class="form-label">Nota obtenida</label>
                     <input type="number" class="form-input" id="inputNoteGrade" placeholder="85" min="0" max="100">
                 </div>
@@ -1139,12 +1980,14 @@
                 renderExams();
                 populateExamDropdowns();
                 updateStats();
+                updateDailyCountdown();
                 maybeAutoPurge();
             });
 
             onValue(ref(db, `subjects/${currentUser.uid}`), snap => {
                 appData.subjects = snap.val() || {};
                 populateSubjectDropdowns();
+                renderExams();
             });
 
             onValue(ref(db, `notes/${currentUser.uid}`), snap => {
@@ -1165,7 +2008,7 @@
             onValue(ref(db, `workSchedule/${currentUser.uid}`), snap => {
                 appData.workSchedule = snap.val() || {};
             });
-            
+
             onValue(ref(db, `tasks/${currentUser.uid}`), snap => {
                 appData.tasks = snap.val() || {};
             });
@@ -1251,7 +2094,11 @@
             $('btnTheme').innerHTML = '<i class="fas fa-sun"></i>';
         }
 
-        $('btnMenu').onclick = () => $('mainSidebar').classList.toggle('active');
+        $('btnMenu').onclick = () => {
+            const willOpen = !$('mainSidebar').classList.contains('active');
+            $('mainSidebar').classList.toggle('active', willOpen);
+            $('overlayPanel').classList.toggle('active', willOpen);
+        };
         $('overlayPanel').onclick = () => {
             $('mainSidebar').classList.remove('active');
             $('overlayPanel').classList.remove('active');
@@ -1594,15 +2441,15 @@
         async function clearBlocksForExam(examId) {
             const snapshot = await get(ref(db, `studyBlocks/${currentUser.uid}`));
             const blocks = snapshot.val() || {};
-            
+
             const updates = {};
-            
+
             for (const [id, block] of Object.entries(blocks)) {
                 if (block.examId === examId) {
                     updates[`studyBlocks/${currentUser.uid}/${id}`] = null;
                 }
             }
-            
+
             if (Object.keys(updates).length > 0) {
                 await update(ref(db), updates);
             }
@@ -1639,37 +2486,83 @@
         };
 
         // ==========================================================
-        // Funciones de Examen
+        // TEMARIO: etiquetas de dominio 0-10 (punto por punto)
         // ==========================================================
+        const DOMINIO_LABELS = {
+            0: '0: sin base o no estudiado',
+            1: '1: nocion minima absoluta',
+            2: '2: comprension muy fragil',
+            3: '3: base debil con vacios grandes',
+            4: '4: base insuficiente',
+            5: '5: comprension con fallas frecuentes',
+            6: '6: comprension irregular',
+            7: '7: base funcional con tropiezos menores',
+            8: '8: casi dominado — detalle fino',
+            9: '9: casi dominado — validacion',
+            10: '10: dominado (se agenda una repaso rapido antes del examen)'
+        };
+
+        const MOTIVOS_FALLO = ['', 'falta de teoria', 'error de calculo/procedimiento', 'confusion de conceptos', 'falta de tiempo'];
+
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function temasOf(exam) {
+            return Array.isArray(exam && exam.temario) ? exam.temario : [];
+        }
+
+        function temaIsReady(t) {
+            return t && t.material === 'listo';
+        }
+
+        // ==========================================================
+        // MODAL EXAMEN: aperturas en modo nuevo / edicion
+        // ==========================================================
+        let currentModalidad = '';
+
+        window.setModalidad = function(v) {
+            currentModalidad = v;
+            document.querySelectorAll('#examModal [data-modalidad]').forEach(b => {
+                b.classList.toggle('active', b.dataset.modalidad === v);
+            });
+        };
+
         window.openExamModal = function(examId = null) {
             editingExamId = examId;
             populateSubjectDropdowns();
             const delBtn = $('btnDeleteExam');
-            
+
             if (examId && appData.exams[examId]) {
                 const exam = appData.exams[examId];
                 $('examModalTitle').textContent = 'Editar Examen';
                 $('inputExamTitle').value = exam.title || '';
                 $('inputExamSubject').value = exam.subjectId || '';
                 $('inputExamDate').value = exam.date || '';
-                $('inputExamTime').value = exam.time || '09:00';
+                $('inputExamTime').value = exam.time || '08:00';
                 $('inputExamDesc').value = exam.description || '';
                 $('inputExamWeight').value = exam.weight || '';
                 $('inputExamDuration').value = exam.duration || '';
                 $('inputExamImportant').checked = exam.important || false;
-                delBtn.style.display = 'block';
+                setModalidad(exam.modalidad || '');
+                renderTemario(temasOf(exam));
+                delBtn.style.display = 'inline-flex';
             } else {
                 $('examModalTitle').textContent = 'Registrar Examen';
                 $('inputExamTitle').value = '';
                 $('inputExamDate').value = '';
-                $('inputExamTime').value = '09:00';
+                $('inputExamTime').value = '08:00';
                 $('inputExamDesc').value = '';
                 $('inputExamWeight').value = '';
                 $('inputExamDuration').value = '';
                 $('inputExamImportant').checked = false;
+                setModalidad('');
+                renderTemario([]);
                 delBtn.style.display = 'none';
             }
-            
+
             $('examModal').classList.add('active');
         };
 
@@ -1682,21 +2575,202 @@
             $('inputExamImportant').checked = !$('inputExamImportant').checked;
         };
 
+        // ==========================================================
+        // TEMARIO: render de la lista dinamica de temas
+        // ==========================================================
+        window.addTema = function() {
+            const listEl = $('temarioList');
+            const temas = collectTemarioFromDOM();
+            temas.push(nuevoTemaVacio());
+            renderTemario(temas);
+            const cards = listEl.querySelectorAll('.tema-card');
+            const last = cards[cards.length - 1];
+            if (last) {
+                last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const inp = last.querySelector('.tema-title-input');
+                if (inp) inp.focus();
+            }
+        };
+
+        window.removeTema = function(idx) {
+            const temas = collectTemarioFromDOM();
+            temas.splice(idx, 1);
+            renderTemario(temas);
+        };
+
+        window.setTemaDominio = function(idx, n) {
+            const temas = collectTemarioFromDOM();
+            if (!temas[idx]) return;
+            temas[idx].dominio = n;
+            renderTemario(temas);
+        };
+
+        window.setTemaSeg = function(idx, campo, valor) {
+            const temas = collectTemarioFromDOM();
+            if (!temas[idx]) return;
+            temas[idx][campo] = valor;
+            renderTemario(temas);
+        };
+
+        function nuevoTemaVacio() {
+            return {
+                titulo: '',
+                dominio: 0,
+                material: 'listo',
+                pesadez: 'ligero',
+                trampa: '',
+                motivoFallo: '',
+                proximoPaso: '',
+                historial: [],
+                vecesSinSubir: 0,
+                ultimoEstudioFecha: ''
+            };
+        }
+
+        // Lee el estado actual del temario directamente del DOM
+        function collectTemarioFromDOM() {
+            const temas = [];
+            document.querySelectorAll('#temarioList .tema-card').forEach(card => {
+                const idx = temas.length;
+                const get = (f) => { const el = card.querySelector(`[data-field="${f}"]`); return el ? el.value : ''; };
+                const dominioChip = card.querySelector('.dominio-chip.active');
+                const materialBtn = card.querySelector('[data-campo="material"].active');
+                const pesadezBtn = card.querySelector('[data-campo="pesadez"].active');
+                temas.push({
+                    titulo: (get('titulo') || '').trim(),
+                    dominio: dominioChip ? parseInt(dominioChip.dataset.valor, 10) : 0,
+                    material: materialBtn ? materialBtn.dataset.val : 'listo',
+                    pesadez: pesadezBtn ? pesadezBtn.dataset.val : 'ligero',
+                    trampa: (get('trampa') || '').trim(),
+                    motivoFallo: get('motivoFallo') || '',
+                    proximoPaso: (get('proximoPaso') || '').trim(),
+                    historial: (modalTemarioSnapshot[idx] && modalTemarioSnapshot[idx].historial) || [],
+                    vecesSinSubir: (modalTemarioSnapshot[idx] && modalTemarioSnapshot[idx].vecesSinSubir) || 0,
+                    ultimoEstudioFecha: get('ultimoEstudioFecha') || ''
+                });
+            });
+            return temas;
+        }
+
+        // Copia de los campos que no viven en el DOM (historial, estancamiento)
+        let modalTemarioSnapshot = [];
+
+        function renderTemario(temas) {
+            modalTemarioSnapshot = temas.map(t => ({ ...t }));
+            const listEl = $('temarioList');
+            const readyCount = temas.filter(temaIsReady).length;
+            $('temarioSummary').textContent = temas.length === 0
+                ? '0 temas'
+                : `${temas.length} tema${temas.length > 1 ? 's' : ''} · ${readyCount} con material listo`;
+
+            if (temas.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-state" style="padding: 30px 15px;">
+                        <i class="fas fa-list-check"></i>
+                        <h4>Aun no hay temas</h4>
+                        <p>Agrega cada punto del temario en su orden (1, 2, 3...) con su dominio.</p>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = temas.map((t, i) => {
+                const dominioChips = Array.from({ length: 11 }, (_, n) =>
+                    `<button type="button" class="dominio-chip ${t.dominio === n ? 'active' : ''}" data-valor="${n}" onclick="setTemaDominio(${i}, ${n})">${n}</button>`
+                ).join('');
+
+                const historialHtml = (t.historial && t.historial.length)
+                    ? `<div class="historial-list">` + t.historial.map(h => `
+                        <div class="historial-item">
+                            <span class="h-date">${esc(h.fecha)}</span>
+                            <span class="h-score">${esc(h.puntaje)}</span>
+                            <span class="h-motivo">${esc(h.motivoCambio || '')}</span>
+                        </div>`).join('') + `</div>`
+                    : `<div class="historial-empty">Sin registros aun. El historial se llena al cerrar sesiones de estudio.</div>`;
+
+                const stuckChip = (t.vecesSinSubir || 0) >= 2
+                    ? `<span class="stuck-badge" style="margin-left: auto;"><i class="fas fa-triangle-exclamation"></i> estancado x${t.vecesSinSubir}</span>`
+                    : '';
+
+                return `
+                <div class="tema-card" data-index="${i}">
+                    <div class="tema-header">
+                        <span class="tema-num">${i + 1}</span>
+                        <input type="text" class="tema-title-input" data-field="titulo" value="${esc(t.titulo)}" placeholder="Tema / punto * (ej: Oferta y demanda)">
+                        <button type="button" class="tema-remove" onclick="removeTema(${i})" title="Quitar tema"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="tema-body">
+                        <div class="tema-field full">
+                            <span class="tema-field-label">Dominio actual (0 a 10)</span>
+                            <div class="dominio-chips">${dominioChips}</div>
+                            <div class="dominio-help">${DOMINIO_LABELS[t.dominio || 0] || ''}</div>
+                        </div>
+                        <div class="tema-field">
+                            <span class="tema-field-label">Disponibilidad de material</span>
+                            <div class="seg seg-ok-off">
+                                <button type="button" data-campo="material" data-val="listo" class="${t.material === 'falta' ? '' : 'active'}" onclick="setTemaSeg(${i}, 'material', 'listo')"><i class="fas fa-check"></i> Material listo</button>
+                                <button type="button" data-campo="material" data-val="falta" class="${t.material === 'falta' ? 'active' : ''}" onclick="setTemaSeg(${i}, 'material', 'falta')"><i class="fas fa-hourglass-half"></i> Falta material</button>
+                            </div>
+                        </div>
+                        <div class="tema-field">
+                            <span class="tema-field-label">Exigencia / pesadez</span>
+                            <div class="seg seg-warn-off">
+                                <button type="button" data-campo="pesadez" data-val="ligero" class="${t.pesadez === 'pesado' ? '' : 'active'}" onclick="setTemaSeg(${i}, 'pesadez', 'ligero')"><i class="fas fa-feather"></i> Ligero / Repaso</button>
+                                <button type="button" data-campo="pesadez" data-val="pesado" class="${t.pesadez === 'pesado' ? 'active' : ''}" onclick="setTemaSeg(${i}, 'pesadez', 'pesado')"><i class="fas fa-dumbbell"></i> Pesado</button>
+                            </div>
+                        </div>
+                        <div class="tema-field">
+                            <span class="tema-field-label">Fecha del ultimo estudio</span>
+                            <input type="date" class="tema-input" data-field="ultimoEstudioFecha" value="${esc(t.ultimoEstudioFecha || '')}">
+                        </div>
+                        <div class="tema-field full">
+                            <span class="tema-field-label">Nota de trampa o confusion tipica</span>
+                            <textarea class="tema-input" data-field="trampa" placeholder="Error frecuente o confusion clasica del tema...">${esc(t.trampa)}</textarea>
+                        </div>
+                        <div class="tema-field">
+                            <span class="tema-field-label">Motivo de fallo / dificultad</span>
+                            <select class="tema-input" data-field="motivoFallo">
+                                ${MOTIVOS_FALLO.map(m => `<option value="${m}" ${t.motivoFallo === m ? 'selected' : ''}>${m === '' ? '— Cuando aplique —' : esc(m)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="tema-field">
+                            <span class="tema-field-label">Proximo paso</span>
+                            <textarea class="tema-input" data-field="proximoPaso" placeholder="Que quedo pendiente exacto...">${esc(t.proximoPaso)}</textarea>
+                        </div>
+                        <div class="historial-box full">
+                            <div class="historial-title"><i class="fas fa-clock-rotate-left"></i> Historial de dominio ${stuckChip}</div>
+                            ${historialHtml}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ==========================================================
+        // GUARDAR / ELIMINAR EXAMEN
+        // ==========================================================
         window.saveExam = async function() {
             const title = $('inputExamTitle').value.trim();
             const subjectId = $('inputExamSubject').value;
             const date = $('inputExamDate').value;
-            // Si borra la hora, se fuerza "09:00": nunca debe existir
+            // Si borra la hora, se fuerza "08:00": nunca debe existir
             // un examen sin hora
-            const time = $('inputExamTime').value || '09:00';
+            const time = $('inputExamTime').value || '08:00';
             const description = $('inputExamDesc').value.trim();
             const weight = parseInt($('inputExamWeight').value) || 0;
             const duration = parseInt($('inputExamDuration').value) || 120;
             const important = $('inputExamImportant').checked;
+            const modalidad = currentModalidad || '';
+            const temario = collectTemarioFromDOM();
 
             if (!title) { alert('Por favor ingresa un titulo'); return; }
             if (!date) { alert('Por favor selecciona una fecha'); return; }
             if (!subjectId) { alert('Por favor selecciona una materia'); return; }
+
+            const temaSinTitulo = temario.findIndex(t => !t.titulo);
+            if (temaSinTitulo !== -1) {
+                alert(`El tema #${temaSinTitulo + 1} del temario no tiene titulo. Completalo o eliminalo.`);
+                return;
+            }
 
             const examData = {
                 title,
@@ -1704,6 +2778,8 @@
                 date,
                 time,
                 description,
+                modalidad,
+                temario,
                 weight,
                 duration,
                 important,
@@ -1741,7 +2817,7 @@
         window.deleteExam = async function() {
             if (!editingExamId) return;
             if (!confirm("¿Eliminar este examen y SUS BLOQUES DE ESTUDIO ASOCIADOS?")) return;
-            
+
             try {
                 await remove(ref(db, `exams/${currentUser.uid}/${editingExamId}`));
                 await clearBlocksForExam(editingExamId);
@@ -1753,14 +2829,46 @@
             }
         };
 
+        // Borrar TODOS los examenes (y sus bloques)
+        window.deleteAllExams = async function() {
+            if (!currentUser) return;
+            const entries = Object.entries(appData.exams);
+            if (entries.length === 0) {
+                alert('No hay examenes para borrar.');
+                return;
+            }
+            if (!confirm(`¿Borrar TODOS los examenes (${entries.length}) y sus bloques de estudio?\nEsta accion no se puede deshacer.`)) return;
+
+            try {
+                const updates = {};
+                entries.forEach(([id]) => { updates[`exams/${currentUser.uid}/${id}`] = null; });
+
+                const blockSnapshot = await get(ref(db, `studyBlocks/${currentUser.uid}`));
+                const blocks = blockSnapshot.val() || {};
+                for (const [bid, b] of Object.entries(blocks)) {
+                    if (b && b.examId && appData.exams[b.examId]) {
+                        updates[`studyBlocks/${currentUser.uid}/${bid}`] = null;
+                    }
+                }
+
+                if (Object.keys(updates).length > 0) await update(ref(db), updates);
+                alert('Examenes y bloques eliminados correctamente.');
+            } catch (e) {
+                console.error(e);
+                alert('Error al borrar los examenes: ' + e.message);
+            }
+        };
+
+        $('btnDeleteAll').onclick = () => deleteAllExams();
+
         // Marcar examen como completado/pendiente
         window.toggleExamCompleted = async function(examId) {
             const exam = appData.exams[examId];
             if (!exam) return;
             const newState = !exam.completed;
-            
+
             await update(ref(db, `exams/${currentUser.uid}/${examId}`), { completed: newState });
-            
+
             if (newState) {
                 await clearBlocksForExam(examId);
             } else if (exam.important) {
@@ -1770,7 +2878,7 @@
         };
 
         // ==========================================================
-        // RENDERIZADO
+        // RENDERIZADO DE EXAMENES
         // ==========================================================
         window.filterExams = function(filter) {
             currentFilter = filter;
@@ -1784,6 +2892,13 @@
             const today = new Date(); today.setHours(0, 0, 0, 0);
             return Math.round((strToDate(dateStr) - today) / 86400000);
         }
+
+        const MODALIDAD_NOMBRES = {
+            teorico: 'Teorico',
+            practico: 'Practico / Ejercicios',
+            mixto: 'Mixto',
+            oral: 'Oral / Exposicion'
+        };
 
         function renderExams() {
             const list = $('examList');
@@ -1808,7 +2923,8 @@
             list.innerHTML = exams.map(([id, exam]) => {
                 const subject = appData.subjects[exam.subjectId] || { name: 'Sin materia' };
                 const days = daysUntil(exam.date);
-                
+                const temario = temasOf(exam);
+
                 let badgeClass = 'calm';
                 let badgeText = `${days} dias`;
                 if (days < 0) { badgeText = 'Pasado'; badgeClass = 'calm'; }
@@ -1819,31 +2935,113 @@
                 const cardClass = exam.completed ? 'completed' : (days < 0 ? '' : badgeClass);
                 const dateFormatted = strToDate(exam.date).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 
+                // Progreso del temario: dominio promedio (solo temas con material)
+                let barraHtml = '';
+                if (temario.length > 0) {
+                    const conMaterial = temario.filter(temaIsReady);
+                    const avg = conMaterial.length
+                        ? conMaterial.reduce((s, t) => s + (t.dominio || 0), 0) / conMaterial.length
+                        : 0;
+                    const pct = Math.round(avg * 10);
+                    const barClass = avg < 4 ? 'hot' : (avg < 7 ? 'warm' : 'ok');
+                    barraHtml = `
+                    <div class="exam-temario-progress">
+                        <div class="progress-label"><span>Temario (${temario.length} temas)</span><span>${avg.toFixed(1)}/10</span></div>
+                        <div class="progress"><i class="${barClass}" style="width: ${pct}%"></i></div>
+                    </div>`;
+                } else {
+                    barraHtml = `
+                    <div class="exam-temario-progress">
+                        <div class="progress-label"><span>Sin temario registrado</span><span>—</span></div>
+                        <div class="progress"><i style="width: 0%"></i></div>
+                    </div>`;
+                }
+
+                const subjectColor = (appData.subjects[exam.subjectId] || {}).color || 'var(--primary)';
+
                 return `
                 <div class="exam-card ${cardClass}" onclick="openExamModal('${id}')">
                     ${exam.important ? '<div class="important-badge">IMPORTANTE</div>' : ''}
-                    <div class="exam-checkbox ${exam.completed ? 'checked' : ''}" onclick="event.stopPropagation(); toggleExamCompleted('${id}')">
+                    <div class="exam-checkbox ${exam.completed ? 'checked' : ''}" onclick="event.stopPropagation(); toggleExamCompleted('${id}')" title="Marcar como completado">
                         ${exam.completed ? '<i class="fas fa-check"></i>' : ''}
                     </div>
                     <div class="exam-content">
-                        <h4>${exam.title}</h4>
-                        <p>${subject.name}${exam.description ? ' — ' + exam.description.substring(0, 60) : ''}</p>
+                        <div class="exam-top-row">
+                            <h4>${esc(exam.title)}</h4>
+                            <span class="subject-chip"><span class="dot" style="background:${subjectColor}"></span>${esc(subject.name)}</span>
+                            ${exam.modalidad ? `<span class="modalidad-chip">${MODALIDAD_NOMBRES[exam.modalidad] || esc(exam.modalidad)}</span>` : ''}
+                        </div>
+                        ${exam.description ? `<p class="exam-desc">${esc(exam.description)}</p>` : ''}
                         <div class="exam-meta">
                             <span class="exam-meta-item"><i class="fas fa-calendar"></i> ${dateFormatted}</span>
                             <span class="exam-meta-item"><i class="fas fa-clock"></i> ${exam.time || '--'}</span>
                             ${exam.weight ? `<span class="exam-meta-item"><i class="fas fa-percent"></i> ${exam.weight}%</span>` : ''}
                         </div>
+                        ${barraHtml}
                     </div>
-                    <div class="exam-days-badge ${days < 0 ? 'calm' : badgeClass}">
-                        ${exam.completed ? 'Hecho' : badgeText}
+                    <div class="exam-right">
+                        <div class="exam-days-badge ${days < 0 ? 'calm' : badgeClass}">
+                            ${exam.completed ? 'Hecho' : badgeText}
+                        </div>
+                        <div class="card-menu-wrap">
+                            <button class="card-menu-btn" onclick="event.stopPropagation(); toggleCardMenu('${id}')" title="Opciones"><i class="fas fa-ellipsis-vertical"></i></button>
+                            <div class="card-menu" id="menu-${id}">
+                                <button onclick="event.stopPropagation(); openExamModal('${id}')"><i class="fas fa-pen"></i> Editar examen</button>
+                                <button onclick="event.stopPropagation(); toggleExamCompleted('${id}')"><i class="fas fa-check-double"></i> ${exam.completed ? 'Marcar pendiente' : 'Marcar completado'}</button>
+                                <button class="danger" onclick="event.stopPropagation(); deleteExamDirect('${id}')"><i class="fas fa-trash"></i> Eliminar examen</button>
+                            </div>
+                        </div>
                     </div>
                 </div>`;
             }).join('');
         }
 
+        // Menu de opciones de cada tarjeta
+        window.toggleCardMenu = function(examId) {
+            document.querySelectorAll('.card-menu').forEach(m => {
+                const card = m.closest('.exam-card');
+                if (m.id !== `menu-${examId}`) {
+                    m.classList.remove('open');
+                    if (card) card.classList.remove('menu-open');
+                }
+            });
+            const menu = $(`menu-${examId}`);
+            if (menu) {
+                const willOpen = !menu.classList.contains('open');
+                menu.classList.toggle('open', willOpen);
+                const card = menu.closest('.exam-card');
+                if (card) card.classList.toggle('menu-open', willOpen);
+            }
+        };
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.card-menu-wrap')) {
+                document.querySelectorAll('.card-menu.open').forEach(m => {
+                    m.classList.remove('open');
+                    const card = m.closest('.exam-card');
+                    if (card) card.classList.remove('menu-open');
+                });
+            }
+        });
+
+        // Eliminar directamente desde el menu de la tarjeta (no del modal)
+        window.deleteExamDirect = async function(examId) {
+            const exam = appData.exams[examId];
+            if (!exam) return;
+            if (!confirm(`¿Eliminar el examen "${exam.title}" y SUS BLOQUES DE ESTUDIO ASOCIADOS?`)) return;
+            try {
+                await remove(ref(db, `exams/${currentUser.uid}/${examId}`));
+                await clearBlocksForExam(examId);
+                alert('Examen y bloques eliminados correctamente.');
+            } catch (e) {
+                console.error(e);
+                alert('Error al eliminar: ' + e.message);
+            }
+        };
+
         function updateStats() {
             let urgent = 0, warning = 0, calm = 0;
-            
+
             Object.values(appData.exams).forEach(e => {
                 if (e.completed) return;
                 const days = daysUntil(e.date);
@@ -1859,7 +3057,400 @@
         }
 
         // ==========================================================
-        // Bloques de Estudio (render) - filtro por validez
+        // MOTOR DE RECOMENDACION — reglas del programador
+        // 1) Filtro de material: solo temas con material listo
+        //    entran en recomendaciones inmediatas.
+        // 2) Energia: cansado/a -> 1 tema (antiguo si existe; si
+        //    no, el primero del temario disponible). Con energia
+        //    -> 2 o 3 temas mezclando antiguos y nuevos.
+        // 3) Prioridad exacta 0-10: menor dominio primero, sin
+        //    rangos (un 0 jamas queda detras de un 4).
+        // 4) Temas con 10: se agendan a una fecha lejana previa al
+        //    examen para repaso rapido (no en la recomendacion).
+        // 5) No encadenar pesados: se intercalan ligeros.
+        // 6) Dias restantes: lejos del examen -> comprension y
+        //    espaciado; cerca -> puntajes bajos/medios y repaso.
+        // 7) Alerta de estancamiento (vecesSinSubir >= 2).
+        // ==========================================================
+        let currentEnergy = null;
+
+        window.setEnergy = function(level) {
+            currentEnergy = level;
+            $('btnEnergyLow').classList.toggle('selected', level === 'low');
+            $('btnEnergyOk').classList.toggle('selected', level === 'ok');
+            renderRecommendation();
+        };
+
+        // Todos los temas candidatos de todos los examenes pendientes
+        function allCandidateTemas() {
+            const out = [];
+            Object.entries(appData.exams).forEach(([examId, exam]) => {
+                if (!exam || exam.completed) return;
+                const examStart = getExamStart(exam);
+                if (!examStart || examStart <= new Date()) return; // ya vencido
+                temasOf(exam).forEach((t, i) => {
+                    if (!t || !t.titulo) return;
+                    out.push({ examId, exam, tema: t, orden: i });
+                });
+            });
+            return out;
+        }
+
+        // Un tema es "antiguo/previo" si ya se estudio alguna vez
+        function esAntiguo(t) {
+            return !!(t.ultimoEstudioFecha);
+        }
+
+        function renderRecommendation() {
+            const box = $('engineResult');
+            if (!currentEnergy) return; // sin seleccion no cambia el vacio inicial
+
+            const candidates = allCandidateTemas()
+                .filter(x => temaIsReady(x.tema)); // REGLA 1: filtro de material
+
+            if (candidates.length === 0) {
+                box.innerHTML = `<div class="engine-empty"><i class="fas fa-mug-hot"></i>No hay temas disponibles con material listo. Agrega temas al temario o marca su material como listo.</div>`;
+                return;
+            }
+
+            // Orden exacto por dominio 0-10 (REGLA 3): menor primero.
+            // Desempate: estancamiento y luego orden del temario.
+            const sorted = [...candidates].sort((a, b) => {
+                const da = a.tema.dominio || 0, db = b.tema.dominio || 0;
+                if (da !== db) return da - db;
+                const sa = a.tema.vecesSinSubir || 0, sb = b.tema.vecesSinSubir || 0;
+                if (sa !== sb) return sb - sa;
+                // a igual dominio y estancamiento, respeta el orden del temario
+                return a.orden - b.orden;
+            });
+
+            let picked = [];
+            let modeNote = '';
+
+            if (currentEnergy === 'low') {
+                // REGLA 2a: cansado/a -> 1 tema. Antiguo si existe;
+                // si es la primera vez, el primer tema del temario
+                // disponible (en orden de temario).
+                const antiguos = sorted.filter(x => esAntiguo(x.tema));
+                if (antiguos.length > 0) {
+                    picked = [antiguos[0]];
+                    modeNote = 'Modo descanso: 1 tema ya visto antes, sin exigirte demasiado.';
+                } else {
+                    // primer tema del temario disponible (en orden 1,2,3...)
+                    const byOrden = [...candidates].sort((a, b) => a.orden - b.orden);
+                    picked = [byOrden[0]];
+                    modeNote = 'Modo descanso: 1 tema (el primero del temario, primera vez que estudias para este examen).';
+                }
+            } else {
+                // REGLA 2b: con energia -> 2 o 3 temas. Cerca del
+                // examen se prioriza repaso (2); lejos, distribuir
+                // (3). Nunca dos pesados seguidos (REGLA 5).
+                let want = 3;
+                let nearest = null;
+                candidates.forEach(x => {
+                    const d = daysUntil(x.exam.date);
+                    if (nearest === null || d < nearest) nearest = d;
+                });
+                if (nearest !== null && nearest <= 3) want = 2; // REGLA 6: cerca, repaso rapido
+                modeNote = want === 2
+                    ? 'Examen cerca: 2 temas de repaso enfocados en lo mas flojo.'
+                    : 'Con tiempo: 3 temas para comprender y distribuir el temario.';
+
+                // Seleccion por dominio exacto, evitando encadenar pesados
+                for (const cand of sorted) {
+                    if (picked.length >= want) break;
+                    const lastTema = picked[picked.length - 1];
+                    const lastHeavy = lastTema ? lastTema.tema.pesadez === 'pesado' : false;
+                    if (lastHeavy && cand.tema.pesadez === 'pesado') {
+                        // buscar un ligero para intercalar
+                        const ligero = sorted.find(s => !picked.includes(s) && s.tema.pesadez !== 'pesado');
+                        if (ligero) { picked.push(ligero); continue; }
+                        break; // solo quedan pesados: no encadenar
+                    }
+                    if (!picked.includes(cand)) picked.push(cand);
+                }
+            }
+
+            if (picked.length === 0) {
+                box.innerHTML = `<div class="engine-empty"><i class="fas fa-mug-hot"></i>Sin temas disponibles ahora.</div>`;
+                return;
+            }
+
+            let html = picked.map((p, i) => {
+                const posClass = `pos-${i + 1}`;
+                const chips = [
+                    `<span class="mini-chip dominio">dominio ${p.tema.dominio || 0}/10</span>`,
+                    p.tema.pesadez === 'pesado' ? `<span class="mini-chip pesado">pesado</span>` : `<span class="mini-chip ligero">ligero</span>`,
+                    (p.tema.vecesSinSubir || 0) >= 2 ? `<span class="mini-chip stuck">estancado x${p.tema.vecesSinSubir}</span>` : ''
+                ].filter(Boolean).join('');
+
+                const razones = [];
+                if (p.tema.trampa) razones.push(`<i class="fas fa-triangle-exclamation"></i>Trampa: ${esc(p.tema.trampa)}`);
+                if (p.tema.motivoFallo) razones.push(`<i class="fas fa-circle-exclamation"></i>Dificultad: ${esc(p.tema.motivoFallo)}`);
+                if (p.tema.proximoPaso) razones.push(`<i class="fas fa-arrow-right"></i>Pendiente: ${esc(p.tema.proximoPaso)}`);
+                const razonHtml = razones.length ? `<div class="reco-reason">${razones.join('<br>')}</div>` : '';
+
+                return `
+                <div class="reco-item ${posClass}">
+                    <div class="reco-head">
+                        <span class="reco-pos">${i + 1}</span>
+                        <span class="reco-title">${esc(p.tema.titulo)}</span>
+                    </div>
+                    <div class="reco-chips">
+                        <span class="mini-chip">${esc(p.exam.title)}</span>
+                        ${chips}
+                    </div>
+                    ${razonHtml}
+                    <div class="reco-actions">
+                        <button class="btn btn-sm btn-primary" onclick="openSession('${p.examId}', ${p.orden})"><i class="fas fa-play"></i> Estudiar</button>
+                        <button class="btn btn-sm btn-secondary" onclick="openExamModal('${p.examId}')"><i class="fas fa-pen"></i> Editar</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Notas del motor
+            const notes = [];
+            if (modeNote) notes.push(`<i class="fas fa-circle-info"></i>${esc(modeNote)}`);
+
+            // Temas dominados (10): repaso lejano antes del examen (REGLA 4)
+            const dominados = candidates.filter(x => (x.tema.dominio || 0) === 10);
+            if (dominados.length > 0) {
+                const names = dominados.map(d => esc(d.tema.titulo)).join(', ');
+                notes.push(`<i class="fas fa-circle-check"></i>Dominados (10): ${names} — quedan agendados para un repaso rapido en una fecha lejana antes del examen (no ocupan sesion de hoy).`);
+            }
+
+            // Alertas de estancamiento (REGLA 7)
+            const stuck = candidates.filter(x => (x.tema.vecesSinSubir || 0) >= 2);
+            stuck.forEach(s => {
+                notes.push(`<i class="fas fa-triangle-exclamation"></i>"${esc(s.tema.titulo)}" lleva ${s.tema.vecesSinSubir} sesiones sin subir: prueba cambiar el metodo de estudio (videos, ejercicios nuevos o explicarlo en voz alta).`);
+            });
+
+            const notesHtml = notes.length
+                ? notes.map(n => `<div class="engine-note${n.includes('triangle-exclamation') ? ' stuck' : ''}">${n}</div>`).join('')
+                : '';
+
+            box.innerHTML = html + notesHtml;
+        }
+
+        // ==========================================================
+        // SESION DE ESTUDIO: cerrar sesion sobre un tema
+        // ==========================================================
+        let sessionCtx = null;
+
+        window.openSession = function(examId, orden) {
+            const exam = appData.exams[examId];
+            if (!exam) return;
+            const tema = temasOf(exam)[orden];
+            if (!tema) return;
+
+            sessionCtx = { examId, orden, prevDominio: tema.dominio || 0 };
+
+            $('sessionTemaName').textContent = tema.titulo;
+            $('sessionExamName').textContent = exam.title;
+
+            const prevs = [];
+            if (tema.trampa) prevs.push(`Trampa tipica: ${tema.trampa}`);
+            if (tema.motivoFallo) prevs.push(`Dificultad previa: ${tema.motivoFallo}`);
+            if (tema.proximoPaso) prevs.push(`Quedo pendiente: ${tema.proximoPaso}`);
+            $('sessionPrev').innerHTML = prevs.length
+                ? prevs.map(p => `<div><i class="fas fa-angle-right" style="color: var(--primary);"></i> ${esc(p)}</div>`).join('')
+                : 'Primera sesion registrada de este tema.';
+
+            $('sessionDominioChips').innerHTML = Array.from({ length: 11 }, (_, n) =>
+                `<button type="button" class="dominio-chip ${n === (tema.dominio || 0) ? 'active' : ''}" onclick="pickSessionDominio(${n})">${n}</button>`
+            ).join('');
+            $('sessionProximoPaso').value = tema.proximoPaso || '';
+            $('sessionMotivoFallo').value = tema.motivoFallo || '';
+
+            $('sessionModal').classList.add('active');
+        };
+
+        window.closeSessionModal = () => {
+            $('sessionModal').classList.remove('active');
+            sessionCtx = null;
+        };
+
+        window.pickSessionDominio = function(n) {
+            document.querySelectorAll('#sessionDominioChips .dominio-chip').forEach(c => {
+                c.classList.toggle('active', parseInt(c.textContent, 10) === n);
+            });
+        };
+
+        window.confirmSession = async function() {
+            if (!sessionCtx) return;
+            const prevDominio = sessionCtx.prevDominio;
+            const active = document.querySelector('#sessionDominioChips .dominio-chip.active');
+            const nuevo = active ? parseInt(active.textContent, 10) : prevDominio;
+            const proximoPaso = $('sessionProximoPaso').value.trim();
+            const motivoFallo = $('sessionMotivoFallo').value || '';
+
+            const exam = appData.exams[sessionCtx.examId];
+            if (!exam) { closeSessionModal(); return; }
+            const temario = temasOf(exam).map(t => ({ ...t }));
+            const tema = temario[sessionCtx.orden];
+            if (!tema) { closeSessionModal(); return; }
+
+            const hoy = dateToStr(new Date());
+
+            // Historial cronologico (fecha, puntaje, motivoCambio)
+            if (!Array.isArray(tema.historial)) tema.historial = [];
+            tema.historial.push({
+                fecha: hoy,
+                puntaje: nuevo,
+                motivoCambio: nuevo > sessionCtx.prevDominio ? 'subida' : (nuevo < sessionCtx.prevDominio ? 'bajada' : 'sin cambio')
+            });
+
+            // Contador de estancamiento: sesiones consecutivas sin subir
+            if (nuevo > sessionCtx.prevDominio) tema.vecesSinSubir = 0;
+            else tema.vecesSinSubir = (tema.vecesSinSubir || 0) + 1;
+
+            tema.dominio = nuevo;
+            tema.ultimoEstudioFecha = hoy;
+            tema.proximoPaso = proximoPaso;
+            tema.motivoFallo = motivoFallo;
+
+            try {
+                await update(ref(db, `exams/${currentUser.uid}/${sessionCtx.examId}`), { temario });
+                closeSessionModal();
+                if (nuevo > prevDominio) {
+                    alert(`¡Bien! Subiste de ${prevDominio} a ${nuevo}.`);
+                } else if ((tema.vecesSinSubir || 0) >= 2) {
+                    alert(`"${tema.titulo}" suma ${tema.vecesSinSubir} sesiones sin subir. Considera cambiar el metodo de estudio.`);
+                }
+                renderRecommendation();
+            } catch (e) {
+                console.error(e);
+                alert('Error al guardar la sesion: ' + e.message);
+            }
+        };
+
+        // ==========================================================
+        // PANEL DIARIO: cuenta regresiva + dominio por subtema +
+        // fallas + frase de animo (una vez por dia)
+        // ==========================================================
+        const FRASES_ANIMO = [
+            'Cada tema que dominas hoy es un punto que no se te escapa despues.',
+            'No estudies hasta el cansancio, estudia hasta entenderlo.',
+            'Un tema a la vez: asi se arma un examen completo.',
+            'El dominio no llega de golpe, llega por sesiones.',
+            'Repetir bien vale mas que repetir mucho.',
+            'Hoy tambien cuenta, aunque sea un repaso corto.',
+            'Los que aprobamos no somos los mas rapidos, somos los mas constantes.',
+            'Si te cansaste, descansa; el temario no se va a ningun lado.',
+            'Estudiar con descanso es estudiar dos veces.',
+            'Tu futuro yo te agradece la sesion de hoy.',
+            'Mejor 40 minutos enfocados que 3 horas mirando el cuaderno.',
+            'El error de hoy es el punto que ganas manana.'
+        ];
+
+        function nearestPendingExam() {
+            let best = null;
+            Object.entries(appData.exams).forEach(([id, e]) => {
+                if (!e || e.completed) return;
+                const days = daysUntil(e.date);
+                if (days < 0) return;
+                if (!best || days < best.days) best = { id, exam: e, days };
+            });
+            return best;
+        }
+
+        function updateDailyCountdown() {
+            const el = $('dailyCountdown');
+            const nameEl = $('dailyNextName');
+            if (!el) return;
+            const near = nearestPendingExam();
+            if (!near) {
+                el.textContent = '--';
+                if (nameEl) nameEl.textContent = 'Sin examenes pendientes';
+                return;
+            }
+            el.textContent = near.days === 0 ? '¡Hoy!' : `${near.days} dias`;
+            if (nameEl) nameEl.textContent = `Para: ${near.exam.title}`;
+        }
+
+        window.showDailyPanel = function() {
+            const body = $('dailyBody');
+            const near = nearestPendingExam();
+
+            let heroHtml = '';
+            if (near) {
+                const dLabel = near.days === 0 ? '¡Es hoy!' : (near.days === 1 ? 'Queda 1 dia' : `Quedan ${near.days} dias`);
+                heroHtml = `
+                    <div class="daily-hero">
+                        <div class="daily-hero-label">Examen mas cercano</div>
+                        <div class="daily-hero-exam">${esc(near.exam.title)}</div>
+                        <div class="daily-hero-days">${near.days} <small>${near.days === 1 ? 'dia' : 'dias'}</small></div>
+                        <div style="font-size: 0.75rem; opacity: 0.9; margin-top: 4px;">${esc(dLabel)} · ${esc(near.exam.date)} ${esc(near.exam.time || '')}</div>
+                    </div>`;
+            } else {
+                heroHtml = `
+                    <div class="daily-hero">
+                        <div class="daily-hero-label">Examen mas cercano</div>
+                        <div class="daily-hero-exam">No tienes examenes pendientes</div>
+                        <div style="font-size: 0.8rem; opacity: 0.9; margin-top: 6px;">Disfruta el dia o adelanta material.</div>
+                    </div>`;
+            }
+
+            const frase = FRASES_ANIMO[Math.floor(Math.random() * FRASES_ANIMO.length)];
+
+            // Dominio por subtema del examen mas cercano
+            let temasHtml = '';
+            if (near) {
+                const temario = temasOf(near.exam);
+                if (temario.length === 0) {
+                    temasHtml = `<div class="engine-empty"><i class="fas fa-list-check"></i>Aun no registras el temario de este examen.</div>`;
+                } else {
+                    temasHtml = temario.map((t, i) => {
+                        const fallas = [];
+                        if (t.motivoFallo) fallas.push(`Dificultad: ${t.motivoFallo}`);
+                        if (t.trampa) fallas.push(`Trampa tipica: ${t.trampa}`);
+                        if (!temaIsReady(t)) fallas.push('En espera: falta material o clase pendiente (no entra en recomendaciones).');
+                        const stuck = (t.vecesSinSubir || 0) >= 2
+                            ? `<span class="stuck-badge"><i class="fas fa-triangle-exclamation"></i> estancado x${t.vecesSinSubir}</span>`
+                            : '';
+                        const fallaHtml = fallas.length
+                            ? `<div class="falla"><i class="fas fa-circle-exclamation"></i><span>${fallas.map(esc).join(' · ')}</span></div>`
+                            : '';
+                        return `
+                        <div class="daily-tema">
+                            <div class="daily-tema-head">
+                                <span class="daily-tema-name">${i + 1}. ${esc(t.titulo)}</span>
+                                <span class="daily-tema-score">dominio ${t.dominio || 0}/10 ${stuck}</span>
+                            </div>
+                            ${fallaHtml}
+                        </div>`;
+                    }).join('');
+                }
+            } else {
+                temasHtml = `<div class="engine-empty"><i class="fas fa-mug-hot"></i>Nada que repasar hoy.</div>`;
+            }
+
+            body.innerHTML = `
+                ${heroHtml}
+                <div class="phrase-box"><i class="fas fa-quote-left"></i>${esc(frase)}</div>
+                <div class="daily-section-title"><i class="fas fa-list-check"></i> Dominio por subtema y fallas</div>
+                <div class="daily-tema-list">${temasHtml}</div>`;
+
+            $('dailyModal').classList.add('active');
+        };
+
+        window.closeDailyModal = () => $('dailyModal').classList.remove('active');
+
+        // Al iniciar por primera vez cada dia: mostrar el panel
+        function maybeShowDailyPanel() {
+            if (!currentUser) return;
+            if (Object.keys(appData.exams).length === 0) return; // nada que mostrar
+            const todayKey = dateToStr(new Date());
+            const lastShown = localStorage.getItem('thynka_daily_shown');
+            const shownFor = localStorage.getItem('thynka_daily_shown_for');
+            if (lastShown === todayKey && shownFor === currentUser.uid) return;
+            localStorage.setItem('thynka_daily_shown', todayKey);
+            localStorage.setItem('thynka_daily_shown_for', currentUser.uid);
+            showDailyPanel();
+        }
+
+        // ==========================================================
+        // BLOQUES DE ESTUDIO (render) - filtro por validez
         // ==========================================================
         function renderStudyBlocks() {
             const now = new Date();
@@ -1910,12 +3501,12 @@
         };
 
         // ==========================================================
-        // Materias
+        // MATERIAS
         // ==========================================================
         function populateSubjectDropdowns() {
             const selects = [$('inputExamSubject'), $('inputNoteSubject')];
             const subjects = Object.entries(appData.subjects);
-            
+
             selects.forEach(sel => {
                 if (!sel) return;
                 const current = sel.value;
@@ -1937,7 +3528,7 @@
         };
 
         // ==========================================================
-        // Simulador y Notas
+        // SIMULADOR Y NOTAS
         // ==========================================================
         function populateExamDropdowns() {
             const sel = $('simExamSelect');
@@ -1964,7 +3555,7 @@
         function renderNotes() {
             const list = $('notesList');
             const notes = Object.entries(appData.notes);
-            
+
             if (notes.length === 0) {
                 list.innerHTML = '<div style="text-align:center; padding:15px; font-size:0.8rem; color:var(--text-muted);">No hay notas guardadas</div>';
                 return;
@@ -2020,6 +3611,21 @@
                 alert('Error al guardar la nota: ' + e.message);
             }
         };
+
+        // ==========================================================
+        // ARRANQUE: panel diario la primera vez de cada dia
+        // ==========================================================
+        let dailyArmed = false;
+        const dailyChecker = setInterval(() => {
+            if (currentUser && !dailyArmed && appData.exams !== null) {
+                if (Object.keys(appData.exams).length > 0) {
+                    maybeShowDailyPanel();
+                    dailyArmed = true;
+                }
+            }
+            if (dailyArmed) clearInterval(dailyChecker);
+        }, 800);
+        setTimeout(() => clearInterval(dailyChecker), 60000);
     </script>
 </body>
 </html>
