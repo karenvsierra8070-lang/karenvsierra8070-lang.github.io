@@ -247,9 +247,54 @@
         .content-wrapper {
             flex: 1;
             display: grid;
-            grid-template-columns: 1fr 400px;
+            grid-template-columns: 1fr 380px;
             gap: 0;
         }
+
+        /* Bloques de estudio: VISTA PRINCIPAL grande */
+        .blocks-main .study-block-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+
+        .blocks-main .study-block-item {
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            transition: all var(--transition-fast);
+        }
+
+        .blocks-main .study-block-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-light);
+        }
+
+        .blocks-main .study-block-item .block-time {
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .blocks-main .study-block-item .block-exam {
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        /* Panel lateral compacto: examenes */
+        .side-panel .exam-list { gap: 10px; }
+
+        .side-panel .exam-card {
+            grid-template-columns: auto 1fr;
+            padding: 12px 14px;
+        }
+
+        .side-panel .tabs { gap: 4px; }
+        .side-panel .tab-btn { padding: 6px 8px; font-size: 0.68rem; }
 
         .main-content {
             padding: 25px 30px;
@@ -1540,6 +1585,11 @@
             .side-panel { border-left: none; border-top: 1px solid var(--border-color); }
         }
 
+        /* Vista principal de bloques: 2 col -> 1 col en pantallas medianas */
+        @media (max-width: 900px) {
+            .blocks-main .study-block-list { grid-template-columns: 1fr; }
+        }
+
         @media (max-width: 768px) {
             .stats-grid { grid-template-columns: 1fr; }
             .main-content { padding: 18px 16px; }
@@ -1615,7 +1665,7 @@
         </header>
 
         <div class="content-wrapper">
-            <!-- Contenido Principal -->
+            <!-- Contenido Principal: VISTA GRANDE DE BLOQUES -->
             <main class="main-content">
                 <!-- Stats -->
                 <div class="stats-grid">
@@ -1642,19 +1692,26 @@
                     </div>
                 </div>
 
-                <!-- Tabs -->
-                <div class="tabs">
-                    <button class="tab-btn active" id="tab-all" onclick="filterExams('all')"><i class="fas fa-layer-group"></i> Todos</button>
-                    <button class="tab-btn" id="tab-pending" onclick="filterExams('pending')"><i class="fas fa-hourglass"></i> Pendientes</button>
-                    <button class="tab-btn" id="tab-completed" onclick="filterExams('completed')"><i class="fas fa-check-double"></i> Completados</button>
-                    <button class="tab-btn" id="tab-important" onclick="filterExams('important')"><i class="fas fa-star"></i> Importantes</button>
+                <!-- Proximo bloque destacado -->
+                <div class="next-study-block" id="nextStudyBlock">
+                    <h4><i class="fas fa-clock"></i> Tu proximo bloque de estudio</h4>
+                    <div class="time" id="nextBlockTime">Sin bloques programados</div>
+                    <div class="subject" id="nextBlockSubject"></div>
                 </div>
 
-                <!-- Lista de Examenes -->
-                <div class="exam-list" id="examList"></div>
+                <!-- Bloques de estudio: VISTA PRINCIPAL -->
+                <div class="panel-section blocks-main">
+                    <div class="section-header" style="margin-bottom: 15px;">
+                        <h3 class="card-title" style="font-size: 1rem;"><i class="fas fa-book"></i> Bloques de Estudio</h3>
+                        <button class="btn btn-sm btn-secondary" onclick="generateStudyBlocks()">
+                            <i class="fas fa-magic"></i> Regenerar
+                        </button>
+                    </div>
+                    <div class="study-block-list" id="studyBlockList"></div>
+                </div>
             </main>
 
-            <!-- Panel Lateral -->
+            <!-- Panel Lateral: Examenes + Registro -->
             <aside class="side-panel">
                 <!-- Panel Diario -->
                 <div class="panel-section">
@@ -1689,22 +1746,24 @@
                     </div>
                 </div>
 
-                <!-- Bloques de estudio -->
+                <!-- Examenes: ahora en el panel lateral -->
                 <div class="panel-section">
-                    <div class="next-study-block" id="nextStudyBlock">
-                        <h4><i class="fas fa-clock"></i> Tu proximo bloque de estudio</h4>
-                        <div class="time" id="nextBlockTime">Sin bloques programados</div>
-                        <div class="subject" id="nextBlockSubject"></div>
-                    </div>
-
                     <div class="section-header" style="margin-bottom: 15px;">
-                        <h3 class="card-title" style="font-size: 0.9rem;"><i class="fas fa-book"></i> Bloques de Estudio</h3>
-                        <button class="btn btn-sm btn-secondary" onclick="generateStudyBlocks()">
-                            <i class="fas fa-magic"></i> Regenerar
+                        <h3 class="card-title" style="font-size: 0.9rem;"><i class="fas fa-file-pen"></i> Examenes</h3>
+                        <button class="btn btn-sm btn-primary" onclick="openExamModal()">
+                            <i class="fas fa-plus"></i> Registrar
                         </button>
                     </div>
 
-                    <div class="study-block-list" id="studyBlockList"></div>
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <button class="tab-btn active" id="tab-all" onclick="filterExams('all')"><i class="fas fa-layer-group"></i> Todos</button>
+                        <button class="tab-btn" id="tab-pending" onclick="filterExams('pending')"><i class="fas fa-hourglass"></i> Pendientes</button>
+                        <button class="tab-btn" id="tab-completed" onclick="filterExams('completed')"><i class="fas fa-check-double"></i> Completados</button>
+                        <button class="tab-btn" id="tab-important" onclick="filterExams('important')"><i class="fas fa-star"></i> Importantes</button>
+                    </div>
+
+                    <div class="exam-list" id="examList"></div>
                 </div>
 
                 <!-- Simulador de Promedio -->
@@ -2162,26 +2221,30 @@
         const NEAR_EXAM_DAYS = 2;
 
         // ==========================================================
-        // CALENDARIO ESPACIADO POR DOMINIO (regla de la usuaria):
-        //   dominio 0 -> dentro de este mes (20-30 dias)
-        //   dominio 1 -> la semana que viene
-        //   dominio 2 -> dentro de 2 semanas
-        //   dominio 3 -> 3 semanas ... y asi hasta 9.
-        //   dominio 10 -> UN repaso rapido en fecha LEJANA antes
-        //                 del examen (revisar, no estudiar).
-        // La fecha objetivo de cada subtema se AJUSTA al rango
-        // [hoy+1, examen-1]; si el examen esta cerca, todos los
-        // subtemas se reparten comprimidos en los dias previos.
+        // CALENDARIO ESPACIADO POR DOMINIO - VENTANAS ALEATORIAS:
+        //   dominio 0 -> un dia ALEATORIO del 1 al 30
+        //   dominio 1 -> un dia ALEATORIO del 1 al 7
+        //   dominio 2 -> un dia ALEATORIO del 8 al 14
+        //   dominio N -> dia aleatorio de la ventana N:
+        //                 del (7N-6) al (7N)
+        //   dominio 10 -> repaso rapido en fecha LEJANA antes del
+        //                 examen (revisar, no estudiar).
+        // El dia se SORTEA dentro de la ventana para repartir el
+        // estudio entre examenes y que no se acumule todo en un
+        // mismo dia (no es una suma fija de 7, 14...).
+        // La fecha se recorta al rango [hoy+1, examen-1]; si el
+        // examen esta cerca, se comprime a los dias previos.
         // ==========================================================
         function objetivoPorDominio(dominio, today, examDay) {
             const d = new Date(today);
+            const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
             if (dominio === 0) {
-                d.setDate(d.getDate() + 20 + Math.floor(Math.random() * 11)); // 20-30 dias
+                d.setDate(d.getDate() + rand(1, 30));           // dia 1 al 30
             } else if (dominio === 10) {
-                // Fecha LEJANA antes del examen: repaso rapido
-                d.setDate(d.getDate() + 7 * 30); // ~7 meses; se recorta abajo
+                d.setDate(d.getDate() + 7 * 30);                // ~7 meses; se recorta abajo
             } else {
-                d.setDate(d.getDate() + 7 * dominio); // N semanas exactas
+                d.setDate(d.getDate() + rand(7 * dominio - 6, 7 * dominio)); // ventana N
             }
             // Recorte al rango valido [hoy+1, examen-1]
             const min = new Date(today); min.setDate(min.getDate() + 1);
@@ -2295,6 +2358,62 @@
                 }
                 // Si no hay ligero disponible, se deja: no hay opciones mas ligeras.
             }
+
+            // ---------- FASE 2b: VALIDACION DURA ANTI-CRUCE ----------
+            // Ningun bloque puede cruzar otro (ej: 13-15 vs 14-16
+            // esta PROHIBIDO). Tras el intercambio de pesados se
+            // re-verifica cada bloque contra todos los demas y
+            // contra los bloques ya guardados en Firebase; si un
+            // bloque cruza, se descarta y pasa a la lista de
+            // fallidos para reubicarlo en otra fecha.
+            const overlaps = (s1, e1, s2, e2) => s1 < e2 && s2 < e1;
+
+            const savedBlocks = Object.values(appData.studyBlocks || {})
+                .filter(b => b && b.date && b.startHour && b.endHour)
+                .map(b => ({ date: b.date, s: timeToMins(b.startHour), e: timeToMins(b.endHour) }));
+
+            const okPlanned = [];
+            for (const p of planned) {
+                const s = timeToMins(p.slot.start), e = timeToMins(p.slot.end);
+                let conflict = false;
+
+                // contra bloques ya guardados
+                for (const sb of savedBlocks) {
+                    if (sb.date === p.dateStr && overlaps(s, e, sb.s, sb.e)) { conflict = true; break; }
+                }
+                // contra otros bloques de esta misma generacion
+                if (!conflict) {
+                    for (const q of okPlanned) {
+                        if (q.dateStr === p.dateStr && overlaps(s, e, timeToMins(q.slot.start), timeToMins(q.slot.end))) { conflict = true; break; }
+                    }
+                }
+                // contra examenes de ese dia
+                if (!conflict) {
+                    for (const ex2 of Object.values(appData.exams || {})) {
+                        if (!ex2 || ex2.completed || ex2.date !== p.dateStr || !ex2.time) continue;
+                        const xs = timeToMins(ex2.time) - 30, xe = timeToMins(ex2.time) + (ex2.duration || 120);
+                        if (overlaps(s, e, xs, xe)) { conflict = true; break; }
+                    }
+                }
+                // contra clases/trabajo de ese dia de la semana
+                if (!conflict) {
+                    const dayLetter = DAY_LETTERS[strToDate(p.dateStr).getDay()];
+                    const cc = (appData.classSchedule || {})[dayLetter];
+                    if (cc && cc.start && cc.end && overlaps(s, e, timeToMins(cc.start) - 60, timeToMins(cc.end) + 60)) conflict = true;
+                    if ((appData.settings || {}).works === 'si') {
+                        const ww = (appData.workSchedule || {})[dayLetter];
+                        if (ww && ww.start && ww.end && overlaps(s, e, timeToMins(ww.start) - 60, timeToMins(ww.end) + 60)) conflict = true;
+                    }
+                }
+
+                if (conflict) {
+                    failed.push({ x: p.x, dateStr: p.dateStr });
+                } else {
+                    okPlanned.push(p);
+                }
+            }
+            planned.length = 0;
+            planned.push(...okPlanned);
 
             // ---------- FASE 3: guardar bloques ----------
             for (const p of planned) {
@@ -3619,6 +3738,17 @@
                     const bEnd = new Date(ds + 'T' + slot.end);
                     if (bEnd >= examStart) continue;
                 }
+                // VALIDACION DURA ANTI-CRUCE: el nuevo hueco no puede
+                // pisar ningun otro bloque (ej 13-15 vs 14-16 prohibido)
+                const ns = timeToMins(slot.start), ne = timeToMins(slot.end);
+                let cruce = false;
+                for (const o of localOthers) {
+                    if (o.date === ds && o.startHour && o.endHour) {
+                        const os = timeToMins(o.startHour), oe = timeToMins(o.endHour);
+                        if (ns < oe && os < ne) { cruce = true; break; }
+                    }
+                }
+                if (cruce) continue;
                 await update(ref(db, `studyBlocks/${currentUser.uid}/${blockId}`), {
                     date: ds,
                     startHour: slot.start,
