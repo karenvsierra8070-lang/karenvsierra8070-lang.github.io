@@ -296,7 +296,7 @@
     <div class="panel-body">
         <div class="config-section">
             <h4><i class="fas fa-university"></i> Horario de Clases</h4>
-            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Indica tus días y horas de clase. El sistema evitará recomendarte tareas en estos rangos (más 1 hora de transporte).</p>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Indica tus días y horas de clase. El sistema evitará recomendarte tareas en estos rangos (más 1 hora de transporte). Cada día guardado en Firebase tiene su botón "Borrar sesión".</p>
             <div class="days-selector" id="classDaysSelector">
                 <div class="day-circle" data-day="L">L</div><div class="day-circle" data-day="M">M</div>
                 <div class="day-circle" data-day="X">X</div><div class="day-circle" data-day="J">J</div>
@@ -326,7 +326,7 @@
             </div>
         </div>
         <button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="saveAllSchedules()">
-            <i class="fas fa-save"></i> Guardar Horarios
+            <i class="fas fa-save"></i> Guardar Horarios (Firebase)
         </button>
     </div>
 </div>
@@ -613,31 +613,46 @@
     </div>
 </main>
 
-<script>
+<script type="module">
 /* ============================================================
    Thynka — nueva vista en tabla.
    Conserva: paleta de colores original + motor de "enviar tarea
    al horario" (recomendación de franja, panel clases/trabajo,
    notificaciones). Todo lo demás es nuevo.
-   Persistencia: localStorage (archivo autocontenido, sin Firebase).
+   Persistencia: Firebase Realtime Database (proyecto thynka-1dd68)
+   con autenticación. Firebase es la fuente de verdad: cada cambio
+   se escribe ALLÍ (set/remove por nodo) y la UI se repinta sola
+   desde los listeners onValue. Borrar una sesión de clase ejecuta
+   remove() sobre ese día, de modo que Firebase la elimina de
+   verdad (un update() parcial dejaría el día viejo reviviendo).
    ============================================================ */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getDatabase, ref, set, push, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBH42jsEEaEOFa02LhD59aDkwFfo_RVVB4",
+    authDomain: "thynka-1dd68.firebaseapp.com",
+    databaseURL: "https://thynka-1dd68-default-rtdb.firebaseio.com",
+    projectId: "thynka-1dd68",
+    storageBucket: "thynka-1dd68.appspot.com",
+    messagingSenderId: "704622327906",
+    appId: "1:704622327906:web:57c4efb9da7b935b80f93b"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
 const $ = id => document.getElementById(id);
 
-// --- ESTADO GLOBAL ---
-let DB = loadDB();
+// --- ESTADO GLOBAL (espejo local de Firebase) ---
+let DB = { tasks: {}, subjects: {}, settings: { works: 'no' }, classSchedule: {}, workSchedule: {} };
+let currentUser = null;
 let tempTaskData = null;
 let energyState = loadEnergy(); // { value: 'si'|'no'|null, askedAt: timestamp }
 let lastChecked = new Set();
 
-function loadDB() {
-    try {
-        const raw = localStorage.getItem('thynka_db');
-        if (raw) return JSON.parse(raw);
-    } catch(e) {}
-    return { tasks: {}, subjects: {}, settings: { works: 'no' }, classSchedule: {}, workSchedule: {} };
-}
-function saveDB() { localStorage.setItem('thynka_db', JSON.stringify(DB)); }
 function loadEnergy() {
     try { return JSON.parse(localStorage.getItem('thynka_energy')) || { value: null, askedAt: 0 }; }
     catch(e) { return { value: null, askedAt: 0 }; }
@@ -667,6 +682,67 @@ window.openModal = id => { $(id).classList.add('active'); };
 window.closeModal = id => { $(id).classList.remove('active'); };
 
 // ============================================================
+// AUTENTICACIÓN + SINCRONIZACIÓN CON FIREBASE
+// Igual que en examen.html: sin usuario logueado se redirige a
+// index.html (la pantalla de login).
+// ============================================================
+onAuthStateChanged(auth, user => {
+    if (user) {
+        currentUser = user;
+        initFirebaseListeners();
+        init();
+    } else {
+        window.location.href = 'index.html';
+    }
+});
+
+function initFirebaseListeners() {
+    onValue(ref(db, `tasks/${currentUser.uid}`), snap => {
+        DB.tasks = snap.val() || {};
+        renderAll();
+    });
+    onValue(ref(db, `subjects/${currentUser.uid}`), snap => {
+        DB.subjects = snap.val() || {};
+        if (!DB.subjects.general) DB.subjects.general = { name: 'General', color: '#9a9a9a' };
+        populateSubjects();
+        renderSidebarSubjects();
+        renderTable();
+    });
+    onValue(ref(db, `classSchedule/${currentUser.uid}`), snap => {
+        DB.classSchedule = snap.val() || {};
+        refreshScheduleUI();
+    });
+    onValue(ref(db, `workSchedule/${currentUser.uid}`), snap => {
+        DB.workSchedule = snap.val() || {};
+        refreshScheduleUI();
+    });
+    onValue(ref(db, `users/${currentUser.uid}/works`), snap => {
+        DB.settings.works = snap.val() || 'no';
+        refreshScheduleUI();
+    });
+}
+
+// Vuelve a pintar horas del panel desde el estado en Firebase.
+// NO toca la selección de días del usuario mientras edita: los
+// círculos se sincronizan solo al abrir el panel (setupDaySelector)
+// y tras un borrado real (deleteScheduleDay fuerza el re-render).
+function refreshScheduleUI() {
+    document.querySelectorAll('#classDaysSelector .day-circle').forEach(btn => {
+        btn.classList.toggle('selected', !!(DB.classSchedule || {})[btn.dataset.day]);
+    });
+    renderTimeInputs($('classDaysSelector'), 'classTimeInputs', 'classSchedule');
+    const worksSi = DB.settings.works === 'si';
+    if ($('worksToggle')) {
+        $('worksToggle').value = worksSi ? 'si' : 'no';
+        $('workScheduleInputs').style.display = worksSi ? 'block' : 'none';
+    }
+    document.querySelectorAll('#workDaysSelector .day-circle').forEach(btn => {
+        btn.classList.toggle('selected', !!(DB.workSchedule || {})[btn.dataset.day]);
+    });
+    renderTimeInputs($('workDaysSelector'), 'workTimeInputs', 'workSchedule');
+}
+
+// ============================================================
 // MATERIAS
 // ============================================================
 function populateSubjects() {
@@ -690,8 +766,8 @@ window.addSubjectPrompt = () => {
     if (n) {
         const id = 'sub_' + Date.now();
         const color = `hsl(${Math.floor(Math.random()*360)}, 60%, 65%)`;
-        DB.subjects[id] = { name: n, color };
-        saveDB(); populateSubjects(); renderSidebarSubjects();
+        set(ref(db, `subjects/${currentUser.uid}/${id}`), { name: n, color })
+            .catch(err => alert('No se pudo guardar la materia: ' + err.message));
     }
 };
 
@@ -712,9 +788,15 @@ function renderTimeInputs(container, inputContainerId, dataKey) {
     const inputsDiv = $(inputContainerId);
     const names = {L:'Lunes', M:'Martes', X:'Miércoles', J:'Jueves', V:'Viernes', S:'Sábado', D:'Domingo'};
     const selectedDays = Array.from(container.querySelectorAll('.day-circle.selected')).map(b => b.dataset.day);
+    const exists = d => !!(DB[dataKey] || {})[d];
     inputsDiv.innerHTML = selectedDays.map(d => `
         <div style="margin-top:15px; padding:15px; background:var(--bg-primary); border-radius:10px; border:1px solid var(--border-color);">
-            <label style="font-weight:600; margin-bottom:8px; display:block;">${names[d]}</label>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <label style="font-weight:600; display:block;">${names[d]}</label>
+                ${exists(d) ? `<button type="button" class="btn btn-sm btn-danger" style="padding:4px 10px; font-size:0.72rem;" onclick="deleteScheduleDay('${dataKey}', '${d}')" title="Borrar esta sesión de Firebase">
+                    <i class="fas fa-trash"></i> Borrar sesión
+                </button>` : ''}
+            </div>
             <div style="display:flex; gap:10px;">
                 <div style="flex:1"><input type="time" id="${dataKey}_${d}S" value="${DB[dataKey]?.[d]?.start || '08:00'}"></div>
                 <div style="flex:1"><input type="time" id="${dataKey}_${d}E" value="${DB[dataKey]?.[d]?.end || '14:00'}"></div>
@@ -726,21 +808,22 @@ window.toggleWorkInputs = (val) => {
     if (val === 'si') setupDaySelector('workDaysSelector', 'workTimeInputs', 'workSchedule');
 };
 function loadScheduleUI() {
+    // Cablea los onclick de los círculos (una vez) y marca los
+    // días que existen en Firebase.
     setupDaySelector('classDaysSelector', 'classTimeInputs', 'classSchedule');
-    if (DB.settings.works === 'si') {
-        $('worksToggle').value = 'si';
-        $('workScheduleInputs').style.display = 'block';
-        setupDaySelector('workDaysSelector', 'workTimeInputs', 'workSchedule');
-    }
+    setupDaySelector('workDaysSelector', 'workTimeInputs', 'workSchedule');
+    const worksSi = DB.settings.works === 'si';
+    $('worksToggle').value = worksSi ? 'si' : 'no';
+    $('workScheduleInputs').style.display = worksSi ? 'block' : 'none';
 }
-window.saveAllSchedules = () => {
+window.saveAllSchedules = async () => {
+    if (!currentUser) return alert('Sesión no iniciada.');
     DB.settings.works = $('worksToggle').value;
     const classData = {};
     document.querySelectorAll('#classDaysSelector .day-circle.selected').forEach(btn => {
         const d = btn.dataset.day;
         classData[d] = { start: $(`classSchedule_${d}S`).value, end: $(`classSchedule_${d}E`).value };
     });
-    DB.classSchedule = classData;
     const workData = {};
     if ($('worksToggle').value === 'si') {
         document.querySelectorAll('#workDaysSelector .day-circle.selected').forEach(btn => {
@@ -748,10 +831,39 @@ window.saveAllSchedules = () => {
             workData[d] = { start: $(`workSchedule_${d}S`).value, end: $(`workSchedule_${d}E`).value };
         });
     }
+    // FUERZA el estado real en Firebase: set() SOBREESCRIBE el
+    // nodo completo. Un día desmarcado desaparece de verdad
+    // (set con objeto sin ese día lo elimina del nodo).
+    try {
+        await set(ref(db, `users/${currentUser.uid}/works`), DB.settings.works);
+        await set(ref(db, `classSchedule/${currentUser.uid}`), classData);
+        await set(ref(db, `workSchedule/${currentUser.uid}`), workData);
+    } catch (err) {
+        console.error('Error guardando horarios en Firebase:', err);
+        return alert('No se pudo guardar en Firebase: ' + err.message);
+    }
+    DB.classSchedule = classData;
     DB.workSchedule = workData;
-    saveDB();
-    alert("Horarios guardados. Se usarán al asignar la próxima tarea al horario.");
-    renderAll();
+    alert("Horarios guardados en Firebase. Se usarán al asignar la próxima tarea al horario.");
+};
+
+// BORRAR UNA SESIÓN (un día) de clases o de trabajo.
+// remove() sobre el nodo de ese día: Firebase lo elimina de
+// verdad. La UI se actualiza sola vía onValue. Es el botón
+// "Borrar sesión" que aparece junto a cada día con horario.
+window.deleteScheduleDay = async (dataKey, day) => {
+    if (!currentUser) return alert('Sesión no iniciada.');
+    const names = {L:'Lunes', M:'Martes', X:'Miércoles', J:'Jueves', V:'Viernes', S:'Sábado', D:'Domingo'};
+    const tipo = dataKey === 'classSchedule' ? 'clase' : 'trabajo';
+    if (!confirm(`¿Borrar la sesión de ${tipo} del ${names[day]}? Se eliminará de Firebase.`)) return;
+    try {
+        await remove(ref(db, `${dataKey}/${currentUser.uid}/${day}`));
+        delete DB[dataKey][day];
+    } catch (err) {
+        console.error('Error borrando sesión en Firebase:', err);
+        return alert('No se pudo borrar en Firebase: ' + err.message);
+    }
+    alert(`Sesión del ${names[day]} borrada de Firebase.`);
 };
 
 // ============================================================
@@ -1014,16 +1126,20 @@ window.recalculate = () => performCalculation();
 
 window.confirmSchedule = () => {
     const id = $('taskId').value;
+    let taskKey;
     if (id) {
+        taskKey = id;
         DB.tasks[id] = { ...DB.tasks[id], ...tempTaskData };
     } else {
-        const newId = 'task_' + Date.now();
-        DB.tasks[newId] = tempTaskData;
+        taskKey = 'task_' + Date.now();
+        DB.tasks[taskKey] = tempTaskData;
     }
-    saveDB();
+    // Escribir la tarea COMPLETA en Firebase (set pisa el nodo
+    // de esa tarea con el estado actual).
+    set(ref(db, `tasks/${currentUser.uid}/${taskKey}`), tempTaskData)
+        .catch(err => alert('No se pudo guardar en Firebase: ' + err.message));
     closeModal('resultModal');
     tempTaskData = null;
-    renderAll();
     iniciarRelojNotificaciones();
 };
 
@@ -1062,9 +1178,8 @@ window.deleteTask = (id) => {
     const t = DB.tasks[id];
     const nombre = t ? `"${t.title}"` : 'esta tarea';
     if (confirm(`¿Eliminar ${nombre}? Esta acción no se puede deshacer.`)) {
-        delete DB.tasks[id];
-        saveDB();
-        renderAll();
+        remove(ref(db, `tasks/${currentUser.uid}/${id}`))
+            .catch(err => alert('No se pudo borrar en Firebase: ' + err.message));
     }
 };
 
@@ -1094,10 +1209,11 @@ window.deleteAllTasks = () => {
         return;
     }
 
-    DB.tasks = {};
-    saveDB();
-    renderAll();
-    alert(`Se borraron las ${total} tareas. Materias y horarios se conservaron.`);
+    // Borrado REAL en Firebase: remove() del nodo completo de
+    // tareas. Materias y horarios se conservan.
+    remove(ref(db, `tasks/${currentUser.uid}`))
+        .then(() => alert(`Se borraron las ${total} tareas. Materias y horarios se conservaron.`))
+        .catch(err => alert('No se pudo borrar en Firebase: ' + err.message));
 };
 
 // ============================================================
@@ -1143,9 +1259,14 @@ window.toggleMicroDone = (id, idx) => {
     t.progress = bucketProgress(pct);
     if (t.progress >= 100) t.completed = true;
     else t.completed = false;
-    saveDB();
+    // Escribir microtareas + progreso a Firebase (el listener
+    // onValue repinta la tabla solo).
+    update(ref(db, `tasks/${currentUser.uid}/${id}`), {
+        microtasks: t.microtasks,
+        progress: t.progress,
+        completed: t.completed
+    }).catch(err => alert('No se pudo guardar en Firebase: ' + err.message));
     renderViewMicro(id);
-    renderAll();
 };
 
 // ============================================================
@@ -1156,8 +1277,8 @@ window.setManualProgress = (id, val) => {
     if (!t) return;
     t.progress = val;
     t.completed = val >= 100;
-    saveDB();
-    renderAll();
+    update(ref(db, `tasks/${currentUser.uid}/${id}`), { progress: val, completed: t.completed })
+        .catch(err => alert('No se pudo guardar en Firebase: ' + err.message));
 };
 
 // ============================================================
@@ -1560,7 +1681,7 @@ function init() {
         if (shouldAskEnergy()) askEnergy();
     }, 800);
 }
-init();
+// init() se ejecuta desde onAuthStateChanged (cuando hay sesión).
 </script>
 </body>
 </html>
