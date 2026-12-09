@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1315,6 +1314,26 @@
 
         .delete-block:hover { background: var(--danger-light); color: var(--danger); }
 
+        /* Boton de emergencia: reubicar bloque en hora ocupada */
+        .relocate-block {
+            width: 26px; height: 26px;
+            border-radius: 7px;
+            border: none;
+            background: var(--warning-light);
+            color: var(--warning);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+            animation: pulseSOS 1.6s infinite;
+        }
+
+        .relocate-block:hover { background: var(--warning); color: white; }
+
+        @keyframes pulseSOS {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35); }
+            50% { box-shadow: 0 0 0 5px rgba(217, 119, 6, 0); }
+        }
+
         /* Simulador de promedio */
         .simulator-card {
             background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
@@ -2143,67 +2162,47 @@
         const NEAR_EXAM_DAYS = 2;
 
         // ==========================================================
-        // FECHAS DE LOS BLOQUES - LOS DOS PATRONES:
-        //
-        // PATRON CERCANO (examen en 1-2 dias o menos):
-        //   Dias anteriores disponibles + el DIA DEL EXAMEN por la
-        //   manana (findBestSlot lo corta 30 min antes del examen).
-        //   Examen manana -> [manana, hoy]
-        //
-        // PATRON LEJANO (examen a mas de 2 dias):
-        //   Dia anterior al examen, luego saltos CRECIENTES
-        //   (2, 3, 4, 5 dias). El dia del examen NO se incluye.
-        //   Ejemplos:
-        //   - Hoy 13, examen 17 (4 dias) -> [16, 14]
-        //   - Examen 12 ago, hoy 8  -> [11, 9]
-        //   - Examen 20 ago, hoy 8  -> [19, 17, 14, 10]
+        // CALENDARIO ESPACIADO POR DOMINIO (regla de la usuaria):
+        //   dominio 0 -> dentro de este mes (20-30 dias)
+        //   dominio 1 -> la semana que viene
+        //   dominio 2 -> dentro de 2 semanas
+        //   dominio 3 -> 3 semanas ... y asi hasta 9.
+        //   dominio 10 -> UN repaso rapido en fecha LEJANA antes
+        //                 del examen (revisar, no estudiar).
+        // La fecha objetivo de cada subtema se AJUSTA al rango
+        // [hoy+1, examen-1]; si el examen esta cerca, todos los
+        // subtemas se reparten comprimidos en los dias previos.
         // ==========================================================
-        function getBlockDates(examDateStr, maxBlocks = 6) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const exam = strToDate(examDateStr);
-            const totalDays = Math.round((exam - today) / 86400000);
-
-            if (totalDays < 0) return []; // examen ya pasado
-
-            const dates = [];
-
-            if (totalDays <= NEAR_EXAM_DAYS) {
-                // ---- PATRON CERCANO ----
-                // El dia del examen por la manana SI es candidato
-                dates.push(dateToStr(exam));
-                // y hacia atras dia por dia hasta hoy
-                const cursor = new Date(exam);
-                cursor.setDate(cursor.getDate() - 1);
-                while (dates.length < maxBlocks && cursor >= today) {
-                    dates.push(dateToStr(cursor));
-                    cursor.setDate(cursor.getDate() - 1);
-                }
+        function objetivoPorDominio(dominio, today, examDay) {
+            const d = new Date(today);
+            if (dominio === 0) {
+                d.setDate(d.getDate() + 20 + Math.floor(Math.random() * 11)); // 20-30 dias
+            } else if (dominio === 10) {
+                // Fecha LEJANA antes del examen: repaso rapido
+                d.setDate(d.getDate() + 7 * 30); // ~7 meses; se recorta abajo
             } else {
-                // ---- PATRON LEJANO ----
-                // Empieza en (examen - 1) y retrocede con saltos
-                // crecientes: -2, -3, -4, -5...
-                const cursor = new Date(exam);
-                cursor.setDate(cursor.getDate() - 1);
-                let gap = 2;
-                while (dates.length < maxBlocks && cursor >= today) {
-                    dates.push(dateToStr(cursor));
-                    cursor.setDate(cursor.getDate() - gap);
-                    gap++;
-                }
+                d.setDate(d.getDate() + 7 * dominio); // N semanas exactas
             }
-            return dates;
+            // Recorte al rango valido [hoy+1, examen-1]
+            const min = new Date(today); min.setDate(min.getDate() + 1);
+            const max = new Date(examDay); max.setDate(max.getDate() - 1);
+            if (d < min) d.setTime(min.getTime());
+            if (d > max) d.setTime(max.getTime());
+            return d;
         }
 
         // ==========================================================
-        // Generador principal - CORREGIDO:
-        // FASE 1: crea bloques SOLO en los dias del patron
-        //         (ej: hoy 13, examen 17 -> SOLO 16 y 14).
-        // FASE 2: SOLO si un dia del patron fallo (dia lleno, sin
-        //         hueco), busca UN dia sustituto por cada fallo.
-        //         El TOTAL de bloques NUNCA supera al del patron.
-        //         (Antes el respaldo rellenaba TODOS los dias
-        //         libres: por eso salia del 13 al 17.)
+        // Generador principal (nuevo): crea UN bloque por SUBTEMA.
+        //
+        // - Cada bloque dice QUE SUBTEMA estudiar (titulo del tema
+        //   en bloqueTema), no solo el examen.
+        // - La fecha de cada subtema sale de su dominio (espaciado).
+        // - Los temas sin material listo NO se agendan.
+        // - Dos subtemas pesados nunca caen seguidos en el mismo
+        //   dia: se intercambian con un ligero cercano.
+        // - Si el dia ideal esta lleno, se busca un dia sustituto
+        //   cercano (+-2 semanas max) con hueco en 09:00-16:00.
+        // - Orden por dominio exacto: 0 antes que 1, 1 antes que 2.
         // ==========================================================
         async function generateSmartStudyBlocks(examId, exam) {
             const examStart = getExamStart(exam);
@@ -2214,100 +2213,152 @@
             const totalDays = Math.round((examDay - today) / 86400000);
             if (totalDays < 0) return 0;
 
+            const temario = temasOf(exam);
+            if (temario.length === 0) return 0;
+
+            // Solo subtemas con material listo (regla 1)
+            let temas = temario
+                .map((t, orden) => ({ t, orden }))
+                .filter(x => x.t && x.t.titulo && temaIsReady(x.t));
+
+            if (temas.length === 0) return 0;
+
+            // REGLA 3: prioridad exacta por dominio (0 antes que 1...)
+            // con desempate por orden de temario.
+            temas.sort((a, b) => {
+                const da = a.t.dominio || 0, db = b.t.dominio || 0;
+                if (da !== db) return da - db;
+                return a.orden - b.orden;
+            });
+
+            // Si el examen esta a <= NEAR_EXAM_DAYS, comprimir:
+            // todos los subtemas en los pocos dias previos (repaso)
             const isNear = totalDays <= NEAR_EXAM_DAYS;
 
-            // Dias EXACTOS del patron
-            const patternDates = getBlockDates(exam.date);
-            if (patternDates.length === 0) return 0;
-
             const usedStarts = new Set();
-            const usedDates = new Set();
+            const usedDates = new Set();      // dias ya usados por este examen
             const localBlocks = [];
-            const failedPattern = [];
+            const planned = [];                // {x, date, slot}
+            const failed = [];                 // subtemas sin hueco
             let created = 0;
 
-            // ---------- FASE 1: dias del patron ----------
-            for (const dateStr of patternDates) {
-                const slot = findBestSlot(dateStr, exam, usedStarts, localBlocks, 120);
-                if (!slot) { failedPattern.push(dateStr); continue; }
+            // ---------- FASE 1: fecha ideal por subtema ----------
+            for (const x of temas) {
+                const dominio = x.t.dominio || 0;
+                let targetDate;
 
-                // El bloque debe iniciar y terminar ANTES del examen
-                const bStartDT = new Date(dateStr + 'T' + slot.start);
-                const bEndDT = new Date(dateStr + 'T' + slot.end);
-                if (bStartDT >= examStart || bEndDT > examStart) {
-                    failedPattern.push(dateStr);
-                    continue;
+                if (isNear) {
+                    // Cercano: repartir los subtemas entre los dias
+                    // restantes, primero los mas flojos en los dias
+                    // mas cercanos al examen (los ultimos libres).
+                    const offset = 1 + (planned.length % Math.max(totalDays, 1));
+                    targetDate = new Date(examDay);
+                    targetDate.setDate(targetDate.getDate() - offset);
+                    if (targetDate < today) targetDate = new Date(today);
+                } else {
+                    targetDate = objetivoPorDominio(dominio, today, examDay);
                 }
 
+                const dateStr = dateToStr(targetDate);
+                let slot = findBestSlot(dateStr, exam, usedStarts, localBlocks, 120);
+
+                // Verificar que el bloque queda ANTES del examen
+                if (slot) {
+                    const bEnd = new Date(dateStr + 'T' + slot.end);
+                    if (bEnd >= examStart) slot = null;
+                }
+
+                if (slot) {
+                    planned.push({ x, dateStr, slot });
+                } else {
+                    failed.push({ x, dateStr });
+                }
+            }
+
+            // ---------- FASE 2: no encadenar pesados el mismo dia ----------
+            // Si en un mismo dia hay dos pesados seguidos (posiciones
+            // consecutivas de la lista), mover el segundo a otra fecha.
+            for (let i = 1; i < planned.length; i++) {
+                const prev = planned[i - 1], cur = planned[i];
+                const bothHeavy = prev.x.t.pesadez === 'pesado' && cur.x.t.pesadez === 'pesado';
+                const sameDay = prev.dateStr === cur.dateStr;
+                if (!bothHeavy || !sameDay) continue;
+
+                // Buscar un ligero en otro dia con el que intercambiar
+                const swapIdx = planned.findIndex((p, j) =>
+                    j !== i && p.x.t.pesadez !== 'pesado' && p.dateStr !== cur.dateStr
+                );
+                if (swapIdx !== -1) {
+                    const a = planned[swapIdx];
+                    planned[swapIdx] = { x: a.x, dateStr: cur.dateStr, slot: cur.slot };
+                    planned[i] = { x: cur.x, dateStr: a.dateStr, slot: a.slot };
+                }
+                // Si no hay ligero disponible, se deja: no hay opciones mas ligeras.
+            }
+
+            // ---------- FASE 3: guardar bloques ----------
+            for (const p of planned) {
                 const blockData = {
                     examId: examId,
                     examTitle: exam.title,
                     subjectId: exam.subjectId,
-                    date: dateStr,
-                    startHour: slot.start,
-                    endHour: slot.end,
-                    duration: slot.duration
+                    // >>> LO QUE SE ESTUDIA: EL SUBTEMA <<<
+                    bloqueTema: p.x.t.titulo,
+                    bloqueTemaOrden: p.x.orden,
+                    bloqueDominio: p.x.t.dominio || 0,
+                    bloquePesadez: p.x.t.pesadez || 'ligero',
+                    bloqueTrampa: p.x.t.trampa || '',
+                    date: p.dateStr,
+                    startHour: p.slot.start,
+                    endHour: p.slot.end,
+                    duration: p.slot.duration
                 };
-
                 await push(ref(db, `studyBlocks/${currentUser.uid}`), blockData);
                 localBlocks.push(blockData);
-                usedStarts.add(slot.start);
-                usedDates.add(dateStr);
+                usedStarts.add(p.slot.start);
+                usedDates.add(p.dateStr);
                 created++;
             }
 
-            // ---------- FASE 2: SOLO sustitutos ----------
-            // Por CADA dia del patron que fallo (dia lleno), buscar
-            // UN dia de reemplazo. Nunca dias adicionales.
-            if (failedPattern.length > 0) {
-                // Candidatos: dias entre hoy y el examen, de mas
-                // cercano al examen hacia atras, excluyendo los dias
-                // del patron y los ya usados. En modo LEJANO se
-                // excluye el dia del examen.
-                const candidates = [];
-                for (let off = totalDays; off >= 0; off--) {
-                    if (!isNear && off === totalDays) continue; // lejano: sin dia del examen
-                    const d = new Date(today);
+            // ---------- FASE 4: sustitutos para subtemas sin hueco ----------
+            for (const f of failed) {
+                let placed = false;
+                // Buscar dia sustituto cerca de la fecha ideal
+                // (+-2 semanas), primero fechas posteriores.
+                const base = strToDate(f.dateStr);
+                for (let off of [1, 2, 3, 5, 7, -1, -2, -3, -5, -7, 10, 14, -10, -14]) {
+                    const d = new Date(base);
                     d.setDate(d.getDate() + off);
+                    if (d < today || d >= examDay) continue;
                     const ds = dateToStr(d);
-                    if (patternDates.includes(ds) || usedDates.has(ds)) continue;
-                    candidates.push(ds);
+                    const slot = findBestSlot(ds, exam, usedStarts, localBlocks, 120);
+                    if (!slot) continue;
+                    const bEnd = new Date(ds + 'T' + slot.end);
+                    if (bEnd >= examStart) continue;
+
+                    const blockData = {
+                        examId: examId,
+                        examTitle: exam.title,
+                        subjectId: exam.subjectId,
+                        bloqueTema: f.x.t.titulo,
+                        bloqueTemaOrden: f.x.orden,
+                        bloqueDominio: f.x.t.dominio || 0,
+                        bloquePesadez: f.x.t.pesadez || 'ligero',
+                        bloqueTrampa: f.x.t.trampa || '',
+                        date: ds,
+                        startHour: slot.start,
+                        endHour: slot.end,
+                        duration: slot.duration
+                    };
+                    await push(ref(db, `studyBlocks/${currentUser.uid}`), blockData);
+                    localBlocks.push(blockData);
+                    usedStarts.add(slot.start);
+                    usedDates.add(ds);
+                    created++;
+                    placed = true;
+                    break;
                 }
-
-                for (const failDate of failedPattern) {
-                    if (created >= patternDates.length) break; // tope = tamano del patron
-                    let placed = false;
-
-                    for (const candDate of candidates) {
-                        if (usedDates.has(candDate)) continue;
-
-                        const slot = findBestSlot(candDate, exam, usedStarts, localBlocks, 120);
-                        if (!slot) continue;
-
-                        const bStartDT = new Date(candDate + 'T' + slot.start);
-                        const bEndDT = new Date(candDate + 'T' + slot.end);
-                        if (bStartDT >= examStart || bEndDT > examStart) continue;
-
-                        const blockData = {
-                            examId: examId,
-                            examTitle: exam.title,
-                            subjectId: exam.subjectId,
-                            date: candDate,
-                            startHour: slot.start,
-                            endHour: slot.end,
-                            duration: slot.duration
-                        };
-
-                        await push(ref(db, `studyBlocks/${currentUser.uid}`), blockData);
-                        localBlocks.push(blockData);
-                        usedStarts.add(slot.start);
-                        usedDates.add(candDate);
-                        created++;
-                        placed = true;
-                        break; // un solo sustituto por dia fallido
-                    }
-                    if (!placed) break; // no hay espacio en ningun lado, no forzar
-                }
+                if (!placed) console.warn('Sin hueco para el subtema:', f.x.t.titulo);
             }
 
             return created;
@@ -2315,7 +2366,7 @@
 
         // ==========================================================
         // Busca un hueco VALIDO:
-        // - Ventana 08:00-21:00 (21:00-08:00 sueno, jamas)
+        // - Ventana 09:00-16:00 (la ventana pedida por la usuaria)
         // - Almuerzo 12:00-13:00 bloqueado
         // - Clases/Trabajo + 1h de transporte antes y despues
         // - Tareas, otros bloques, examenes del dia (+30 min antes)
@@ -2325,11 +2376,11 @@
         // ==========================================================
         function findBestSlot(dateStr, exam, usedStarts, localBlocks, preferredDuration = 120) {
             const MIN_DURATION = 30;
-            const DAY_START = 8 * 60;
-            const SLEEP_START = 21 * 60;
+            const DAY_START = 9 * 60;    // 09:00
+            const DAY_END = 16 * 60;     // 16:00 (12:00-13:00 almuerzo se bloquea aparte)
             const TRANSPORT = 60;
 
-            let dayEnd = SLEEP_START;
+            let dayEnd = DAY_END;
 
             // Tope duro por la hora del examen el mismo dia.
             // Hora invalida -> examMins = 0 -> dia descartado.
@@ -2394,7 +2445,7 @@
                 }
             });
 
-            // Huecos libres en [08:00, dayEnd]
+            // Huecos libres en [09:00, dayEnd]
             busy.sort((a, b) => a[0] - b[0]);
             const free = [];
             let cursor = DAY_START;
@@ -3105,6 +3156,54 @@
             const box = $('engineResult');
             if (!currentEnergy) return; // sin seleccion no cambia el vacio inicial
 
+            // ============================================
+            // PRIORIDAD ABSOLUTA: los bloques de HOY.
+            // Si el calendario ya agendo subtemas para hoy
+            // (09:00-16:00), la recomendacion es exactamente
+            // esos subtemas, en su hora. Ellos vienen del
+            // calendario conectado por Firebase.
+            // ============================================
+            const todayStr = dateToStr(new Date());
+            const todayBlocks = Object.entries(appData.studyBlocks)
+                .map(([id, b]) => ({ id, ...b }))
+                .filter(b => b.date === todayStr && getBlockInvalidReason(b, new Date()) === null)
+                .sort((a, b) => (a.startHour || '').localeCompare(b.startHour || ''));
+
+            if (todayBlocks.length > 0) {
+                let html = todayBlocks.map((b, i) => {
+                    const chips = [
+                        b.bloqueTema ? '' : `<span class="mini-chip">sin subtema</span>`,
+                        b.bloqueDominio !== undefined ? `<span class="mini-chip dominio">dominio ${b.bloqueDominio}/10</span>` : '',
+                        b.bloquePesadez === 'pesado' ? `<span class="mini-chip pesado">pesado</span>` : (b.bloqueTema ? `<span class="mini-chip ligero">ligero</span>` : ''),
+                        `<span class="mini-chip">${esc(b.startHour || '')} - ${esc(b.endHour || '')}</span>`
+                    ].filter(Boolean).join('');
+
+                    const razones = [];
+                    if (b.bloqueTrampa) razones.push(`<i class="fas fa-triangle-exclamation"></i>Trampa: ${esc(b.bloqueTrampa)}`);
+                    const razonHtml = razones.length ? `<div class="reco-reason">${razones.join('<br>')}</div>` : '';
+
+                    return `
+                    <div class="reco-item pos-${Math.min(i + 1, 3)}">
+                        <div class="reco-head">
+                            <span class="reco-pos">${i + 1}</span>
+                            <span class="reco-title">${esc(b.bloqueTema || b.examTitle || 'Estudio')}</span>
+                        </div>
+                        <div class="reco-chips">
+                            <span class="mini-chip">${esc(b.examTitle || '')}</span>
+                            ${chips}
+                        </div>
+                        ${razonHtml}
+                        <div class="reco-actions">
+                            ${b.bloqueTemaOrden !== undefined && appData.exams[b.examId] ? `<button class="btn btn-sm btn-primary" onclick="openSession('${b.examId}', ${b.bloqueTemaOrden})"><i class="fas fa-play"></i> Estudiar</button>` : ''}
+                            <button class="btn btn-sm btn-secondary" onclick="relocateStudyBlock('${b.id}')"><i class="fas fa-bolt"></i> Reubicar</button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                box.innerHTML = html + `<div class="engine-note"><i class="fas fa-calendar-check"></i>Estos son los subtemas agendados para HOY en tu calendario (09:00-16:00, sin chocar con tareas ni clases). Si una hora te queda mal, usa el boton de emergencia (reubicar).</div>`;
+                return;
+            }
+
             const candidates = allCandidateTemas()
                 .filter(x => temaIsReady(x.tema)); // REGLA 1: filtro de material
 
@@ -3452,6 +3551,85 @@
         // ==========================================================
         // BLOQUES DE ESTUDIO (render) - filtro por validez
         // ==========================================================
+        // ==========================================================
+        // BLOQUES DE ESTUDIO (render) - filtro por validez.
+        // Muestra QUE SUBTEMA estudiar en cada bloque.
+        // Si el bloque pisa un horario ya ocupado, aparece el
+        // boton de emergencia para reubicarlo.
+        // ==========================================================
+
+        // ¿Un bloque pisa tareas/clases/trabajo/otros bloques?
+        function blockConflicts(b) {
+            const s = timeToMins(b.startHour), e = timeToMins(b.endHour);
+            if (s === null || e === null) return false;
+            const dayLetter = DAY_LETTERS[strToDate(b.date).getDay()];
+
+            // Clases + transporte
+            const c = (appData.classSchedule || {})[dayLetter];
+            if (c && c.start && c.end) {
+                const cs = timeToMins(c.start) - 60, ce = timeToMins(c.end) + 60;
+                if (s < ce && e > cs) return true;
+            }
+            // Trabajo + transporte
+            if ((appData.settings || {}).works === 'si') {
+                const w = (appData.workSchedule || {})[dayLetter];
+                if (w && w.start && w.end) {
+                    const ws = timeToMins(w.start) - 60, we = timeToMins(w.end) + 60;
+                    if (s < we && e > ws) return true;
+                }
+            }
+            // Tareas del mismo dia
+            for (const t of Object.values(appData.tasks || {})) {
+                if (!t || t.completed || !t.recommendedStart) continue;
+                const td = new Date(t.recommendedStart);
+                if (dateToStr(td) !== b.date) continue;
+                const ts = td.getHours() * 60 + td.getMinutes();
+                const te = ts + (t.duration || 60);
+                if (s < te && e > ts) return true;
+            }
+            return false;
+        }
+
+        // BOTON DE EMERGENCIA: reubica un bloque que cayo en hora
+        // ocupada. Busca hueco en un dia cercano (hoy..+7 dias) y
+        // lo actualiza en Firebase (mismo subtema, nueva hora/dia).
+        window.relocateStudyBlock = async function(blockId) {
+            const all = appData.studyBlocks || {};
+            const b = all[blockId];
+            if (!b || !b.examId) { alert('El bloque ya no existe.'); return; }
+            const exam = appData.exams[b.examId];
+            if (!exam) { alert('El examen de este bloque fue eliminado.'); return; }
+
+            const usedStarts = new Set();
+            const localBlocks = Object.values(all).filter(x => x.id !== blockId);
+            // Ignorar el propio bloque para no chocar consigo mismo
+            const localOthers = localBlocks.map(x => ({ date: x.date, startHour: x.startHour, endHour: x.endHour }));
+
+            const examStart = getExamStart(exam);
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+
+            for (let off = 0; off <= 14; off++) {
+                const d = new Date(today);
+                d.setDate(d.getDate() + off);
+                if (examStart && d >= examStart) break; // nunca despues del examen
+                const ds = dateToStr(d);
+                const slot = findBestSlot(ds, exam, usedStarts, localOthers, b.duration || 120);
+                if (!slot) continue;
+                if (examStart) {
+                    const bEnd = new Date(ds + 'T' + slot.end);
+                    if (bEnd >= examStart) continue;
+                }
+                await update(ref(db, `studyBlocks/${currentUser.uid}/${blockId}`), {
+                    date: ds,
+                    startHour: slot.start,
+                    endHour: slot.end
+                });
+                alert(`Bloque reubicado: ${d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' })} · ${slot.start} - ${slot.end}\nSubtema: ${b.bloqueTema || b.examTitle}`);
+                return;
+            }
+            alert('No se encontro un hueco libre en los proximos 14 dias (09:00-16:00). Considera liberar tu horario o regenerar los bloques.');
+        };
+
         function renderStudyBlocks() {
             const now = new Date();
             const blocks = Object.entries(appData.studyBlocks)
@@ -3469,7 +3647,10 @@
                 const d = strToDate(next.date);
                 const dateLabel = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
                 $('nextBlockTime').textContent = `${dateLabel} · ${next.startHour}`;
-                $('nextBlockSubject').textContent = `Estudio: ${next.examTitle || ''}`;
+                // El proximo bloque nombra el SUBTEMA a estudiar
+                $('nextBlockSubject').textContent = next.bloqueTema
+                    ? `${next.bloqueTema} — ${next.examTitle || ''}`
+                    : `Estudio: ${next.examTitle || ''}`;
             } else {
                 $('nextBlockTime').textContent = 'Sin bloques programados';
                 $('nextBlockSubject').textContent = '';
@@ -3485,13 +3666,20 @@
                 const d = strToDate(b.date);
                 const dateLabel = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
                 const durLabel = b.duration ? ` (${b.duration} min)` : '';
+                const conflicto = blockConflicts(b);
+                const temaLabel = b.bloqueTema
+                    ? `<i class="fas fa-book-open" style="margin-right:4px;"></i>${b.bloqueTema}<span style="color:var(--text-muted);"> · ${b.examTitle || ''}</span>`
+                    : `<i class="fas fa-book" style="margin-right:4px;"></i>${b.examTitle || 'Estudio'}`;
                 return `
                 <div class="study-block-item">
                     <div>
                         <div class="block-time">${dateLabel} · ${b.startHour} - ${b.endHour}${durLabel}</div>
-                        <div class="block-exam"><i class="fas fa-book" style="margin-right:4px;"></i>${b.examTitle || 'Estudio'}</div>
+                        <div class="block-exam">${temaLabel}</div>
                     </div>
-                    <button class="delete-block" onclick="deleteStudyBlock('${b.id}')"><i class="fas fa-trash"></i></button>
+                    <div style="display:flex; gap:6px;">
+                        ${conflicto ? `<button class="relocate-block" onclick="relocateStudyBlock('${b.id}')" title="Hora ocupada: reubicar a otro dia u hora cercana"><i class="fas fa-bolt"></i></button>` : ''}
+                        <button class="delete-block" onclick="deleteStudyBlock('${b.id}')"><i class="fas fa-trash"></i></button>
+                    </div>
                 </div>`;
             }).join('');
         }
